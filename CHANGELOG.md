@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.7.0...v1.8.0) (2026-11-28)
+
+### Features
+
+* **home:** hide a terminal behind the hero prompt, with a banana bomb ([4127651](https://github.com/davidemaggi/MonkeyProof/commit/41276518c42b0a9b1e476124c2253b8e30ea7db9))
+
 ## [1.7.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.6.1...v1.7.0) (2026-11-28)
 
 ### Features
