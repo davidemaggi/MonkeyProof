@@ -10,6 +10,11 @@ I'm Davide, System Architect and Manager at Accenture Industry X. I design the a
 
 This space is where curiosity becomes experiments, experiments become articles, and articles occasionally become things I later refactor.
 
+<figure>
+  <img src="/images/about-boxes-and-arrows.webp" alt="A cartoon monkey in an orange hoodie finishes a whiteboard diagram with three boxes labelled API, Queue and DB, while a grinning laptop sneaks up behind him and draws an extra wobbly arrow." />
+  <figcaption>I draw the boxes. The code adds the arrows I didn't ask for.</figcaption>
+</figure>
+
 ---
 
 ## The Long Way Round
@@ -21,6 +26,11 @@ In 2015 I joined SpecTec as a software tester. Yes, I broke things *professional
 Then came Engineering. I started as a business analyst at Carnival because of my background in asset management, and promptly steered myself back into a technical role by proposing and building a corporation-wide asset management solution. After that I worked as a solution architect for cruise and travel companies like Carnival, MSC, GNV, and Alpitour, led development at Alpitour, and ended up as Head of Java developments for the Travel, Hospitality & Logistics business unit. Yes, the .NET guy ran a Java practice. *Things happen.*
 
 In 2022 I moved to Accenture, back to .NET, microservices, and a stack long enough to need its own legend.
+
+<figure>
+  <img src="/images/about-the-long-way-round.webp" alt="A parchment treasure map titled The Long Way Round: a dotted trail leads a cartoon monkey from Freelance, to Tester hitting a computer with a mallet, to Solution Architect on a cruise ship, to Head of Java on a throne of coffee cups, to Back to .NET with a banana flag on a hill." />
+  <figcaption>Not the shortest path. Definitely the one with the most bugs found along the way.</figcaption>
+</figure>
 
 Twenty years in, I've learned that complexity is easy, simplicity is hard, and every "quick solution" eventually becomes a meeting.
 
@@ -45,6 +55,11 @@ Technology moves fast. Architects either keep learning or slowly become legacy s
 I live in Rapallo, on the Ligurian coast, which is a dangerous place for someone who should be writing articles instead of staring at the sea.
 
 Before I was refereeing pull requests, I played water polo in Serie A, Italy's top league, and then refereed there too. It turns out both jobs involve a lot of people insisting they did nothing wrong, except in the pool they're also trying to drown each other.
+
+<figure>
+  <img src="/images/about-water-polo-referee.webp" alt="A cartoon monkey referee in white stands by a seaside pool holding a white and a blue flag, while water polo players in the pool all point at each other innocently and one quietly pulls another underwater; a sign on the fence reads Code Review." />
+  <figcaption>Same energy as a pull request with 40 comments.</figcaption>
+</figure>
 
 I also fly drones, travel whenever I can, and have strong opinions about pizza (I'm Italian, it's in the contract). I speak Italian, English, French, and Spanish, so I can apologize for a production incident in four languages.
 
