@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.8.1...v1.9.0) (2026-11-28)
+
+### Features
+
+* **about:** illustrate the About page ([45ac3a1](https://github.com/davidemaggi/MonkeyProof/commit/45ac3a1929485a36dd4b4264ca0b95d89391350c))
+
 ## [1.8.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.8.0...v1.8.1) (2026-11-28)
 
 ### Bug Fixes
