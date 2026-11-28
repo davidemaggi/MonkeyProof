@@ -23,8 +23,8 @@ const store = (key: string, value: string) => {
   }
 };
 
-const currentTheme = () => (root.dataset.theme as Theme) ?? SITE.appearance.theme;
-const currentWallpaper = () =>
+export const currentTheme = () => (root.dataset.theme as Theme) ?? SITE.appearance.theme;
+export const currentWallpaper = () =>
   (root.dataset.wallpaper as Wallpaper) ?? SITE.appearance.wallpaper;
 
 const syncThemeColor = () => {
@@ -49,13 +49,13 @@ const reflectControls = () => {
   syncThemeColor();
 };
 
-const setTheme = (theme: Theme) => {
+export const setTheme = (theme: Theme) => {
   root.dataset.theme = theme;
   store(STORAGE.theme, theme);
   reflectControls();
 };
 
-const setWallpaper = (wallpaper: Wallpaper) => {
+export const setWallpaper = (wallpaper: Wallpaper) => {
   if (!WALLPAPERS.includes(wallpaper)) return;
   root.dataset.wallpaper = wallpaper;
   store(STORAGE.wallpaper, wallpaper);

@@ -33,19 +33,42 @@ const topics = getUniqueTags(posts)
   .slice(0, 8);
 
 const { prefix, path, suffix } = SITE.heroTerminalPrompt;
+
+// Fed to the hidden hero terminal's `ls`.
+const termPosts = posts.slice(0, 5).map(p => ({ title: p.data.title, href: getEntryPath(p) }));
 ---
 
 <Layout>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__copy">
-      <p class="hero__prompt">
-        <span class="hero__status-dot" aria-hidden="true"></span>
-        <span class="hero__prompt-text">
-          <span class="hero__prompt-prefix">{prefix}</span>{path}
-          <span class="hero__prompt-suffix">{suffix}</span>
-        </span>
-        <span class="hero__caret" aria-hidden="true"></span>
-      </p>
+      <div class="hero__term" data-term data-posts={JSON.stringify(termPosts)}>
+        <form class="hero__prompt" data-term-form autocomplete="off">
+          <span class="hero__status-dot" aria-hidden="true"></span>
+          <span class="hero__prompt-line">
+            <label class="hero__prompt-text" for="hero-term-input">
+              <span class="hero__prompt-prefix">{prefix}</span>{path}
+              <span class="hero__prompt-suffix">{suffix}</span>
+            </label>
+            <input
+              id="hero-term-input"
+              class="hero__term-input"
+              data-term-input
+              type="text"
+              size="1"
+              placeholder=" "
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+              enterkeyhint="go"
+              aria-label="Terminal command (type help)"
+              aria-controls="hero-term-log"
+            />
+            <span class="hero__caret" aria-hidden="true"></span>
+          </span>
+          <span class="hero__term-hint hand" aria-hidden="true">psst, type help</span>
+        </form>
+        <div id="hero-term-log" class="hero__term-log glass" data-term-log role="log" aria-live="polite" hidden></div>
+      </div>
 
       <div class="hero__title-wrap">
         <h1 id="hero-title" class="hero__name banana-wiggle">
@@ -171,6 +194,10 @@ const { prefix, path, suffix } = SITE.heroTerminalPrompt;
   </Panel>
 </Layout>
 
+<script>
+  import "@/scripts/heroTerminal";
+</script>
+
 <style>
   .hero {
     display: grid;
@@ -249,9 +276,153 @@ const { prefix, path, suffix } = SITE.heroTerminalPrompt;
     display: inline-block;
     width: 0.55em;
     height: 1.1em;
-    margin-left: -0.3rem;
     background: var(--accent-2);
     animation: caret-blink 1.05s steps(1) infinite;
+  }
+
+  /* ---------- Hidden terminal behind the prompt ---------- */
+
+  .hero__term {
+    position: relative;
+    z-index: 3;
+  }
+
+  .hero__prompt-line {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 8px;
+    outline: 1px dashed transparent;
+    outline-offset: 6px;
+    transition: outline-color 200ms var(--ease-out);
+  }
+
+  .hero__prompt-text {
+    cursor: text;
+  }
+
+  .hero__prompt-line:has(:focus-visible) {
+    outline-color: color-mix(in srgb, var(--accent-2) 55%, transparent);
+  }
+
+  .hero__term-input {
+    width: 0;
+    min-width: 0;
+    margin: 0 0 0 0.3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    caret-color: transparent;
+    outline: none;
+  }
+
+  .hero__term-input::placeholder {
+    color: transparent;
+  }
+
+  .hero__term-input::selection {
+    background: color-mix(in srgb, var(--accent-2) 40%, transparent);
+  }
+
+  .hero__term-hint {
+    font-size: 15px;
+    letter-spacing: 0;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 240ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .hero__prompt:focus-within:has(.hero__term-input:placeholder-shown) .hero__term-hint {
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .hero__term-log {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: -0.75rem;
+    width: min(520px, calc(100vw - 2 * var(--page-gutter)));
+    max-height: min(19rem, 50dvh);
+    overflow: auto;
+    padding: 0.85rem 1.05rem;
+    border-radius: 22px;
+    background: var(--window-bg);
+    color: var(--window-text);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overscroll-behavior: contain;
+    animation: term-pop 260ms var(--ease-out) both;
+  }
+
+  .hero__term-log[hidden] {
+    display: none;
+  }
+
+  .hero__term-log :global(p) {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .hero__term-log :global(.term-cmd) {
+    opacity: 0.6;
+  }
+
+  .hero__term-log :global(.term-cmd + .term-cmd),
+  .hero__term-log :global(* + .term-cmd) {
+    margin-top: 0.5rem;
+  }
+
+  .hero__term-log :global(.term-ok) {
+    color: var(--accent-2);
+  }
+
+  .hero__term-log :global(.term-err) {
+    color: #ff7ab8;
+  }
+
+  .hero__term-log :global(.term-key) {
+    display: inline-block;
+    min-width: 13ch;
+    color: var(--accent-2);
+  }
+
+  .hero__term-log :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .hero__term-log :global(a:hover) {
+    color: var(--accent-2);
+  }
+
+  .hero__name :global(.hero__banana.is-thrown) {
+    visibility: hidden;
+  }
+
+  .hero__name :global(.hero__banana.is-regrowing) {
+    animation: banana-regrow 700ms var(--ease-spring) both;
+  }
+
+  @keyframes term-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  @keyframes banana-regrow {
+    from {
+      transform: scale(0) rotate(-40deg);
+    }
   }
 
   .hero__name {
