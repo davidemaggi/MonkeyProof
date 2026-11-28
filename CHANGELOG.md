@@ -1,3 +1,9 @@
+## [1.8.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.8.0...v1.8.1) (2026-11-28)
+
+### Bug Fixes
+
+* **blog:** ship the rewritten welcome post ([0ab9a00](https://github.com/davidemaggi/MonkeyProof/commit/0ab9a004c9a92a18bbfd0da023e3743f2eeb82bb))
+
 ## [1.8.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.7.0...v1.8.0) (2026-11-28)
 
 ### Features
