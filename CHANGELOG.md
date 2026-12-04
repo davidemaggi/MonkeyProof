@@ -1,3 +1,9 @@
+## [1.10.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.0...v1.10.1) (2026-12-04)
+
+### Bug Fixes
+
+* **blog:** make the lattice post less technical and publish it today ([e7f8ae0](https://github.com/davidemaggi/MonkeyProof/commit/e7f8ae08e52d5cf9956fdd31b77a3be3e77d148d))
+
 ## [1.10.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.9.0...v1.10.0) (2026-12-04)
 
 ### Features
