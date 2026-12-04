@@ -1,7 +1,7 @@
 ---
 title: "Anthropic Didn't Break the Internet. It Wrote a Very Long Footnote."
 description: "What Anthropic's four lattice papers actually claim: a galactic quantum algorithm for Module-LWE and Module-SIS, why ML-KEM and ML-DSA are still fine, what the CIRG recommends, and why the panic was the real incident."
-pubDatetime: 2026-12-05T10:00:00Z
+pubDatetime: 2026-12-04T19:00:00Z
 tags:
   - security
   - cryptography
@@ -16,7 +16,7 @@ mainImageCredit: MonkeyProof internal artwork
 
 ## TL;DR
 
-On November 30 Anthropic published four math papers on lattice cryptography, with the proofs formalized in Lean 4. The headline result is a quantum algorithm that solves Module-LWE and Module-SIS, the problems under the post-quantum standards ML-KEM and ML-DSA, in quasi-polynomial time. It's also *galactic*: fast only for keys far bigger than anything in use, and slower than the attacks we already knew for the real parameter sets. Nothing changes for RSA, nothing changes for classical attackers, nothing changes for unstructured lattices like FrodoKEM. The one sentence worth losing a little sleep over is Anthropic's own: these results "lower our long-term confidence in structured lattices". And the only action they suggest is the one you were supposed to take anyway: keep migrating to post-quantum crypto, and make your systems able to swap algorithms without a six-month project. The panic over the weekend before the release was a bigger incident than the math.
+On November 30 Anthropic published four math papers on lattice cryptography, the math under the new post-quantum standards ML-KEM and ML-DSA, with every proof checked by a machine. The headline result is a quantum algorithm that attacks the problems behind those standards and, on paper, is far faster than anything before it. In practice it's *galactic*: it only wins for keys absurdly bigger than the ones we use, and for real keys it's slower than the attacks we already knew. Nothing changes for RSA, nothing changes for attackers with normal computers, nothing changes for schemes like FrodoKEM. The one sentence worth losing a little sleep over is Anthropic's own: these results "lower our long-term confidence in structured lattices". And the only action they suggest is the one you were supposed to take anyway: keep migrating to post-quantum crypto, and make your systems able to swap algorithms without a six-month project. The panic over the weekend before the release was a bigger incident than the math.
 
 ---
 
@@ -49,14 +49,11 @@ Vaikuntanathan summed up the rumors pretty well: "Some are blown up, others flat
 
 Lattice cryptography is the family most of the post-quantum world is betting on. NIST finalized two standards built on it in August 2024: **ML-KEM** (FIPS 203, the one that negotiates keys, formerly Kyber) and **ML-DSA** (signatures, formerly Dilithium).
 
-A lattice is a grid of points in a space with a lot of dimensions. Hundreds, not three. If you have a good description of the grid (the secret key), moving around it is easy. If you only have a bad, skewed description (the public key), finding things like "the grid point closest to here" is brutally hard, and as far as we know it stays hard even for a quantum computer. That's the whole reason lattices replaced RSA and elliptic curves in the post-quantum plans: Shor's algorithm eats RSA and ECC for breakfast, while lattices so far have given quantum computers indigestion.
+Picture a grid of points, except it doesn't have two or three dimensions. It has hundreds. If you hold a tidy description of the grid (the private key), finding your way around is easy. If all you have is a twisted, skewed description (the public key), even "which point is closest to here?" becomes brutally hard, and as far as anyone knows it stays hard for quantum computers too. That's why lattices got the job: Shor's algorithm eats RSA and elliptic curves for breakfast, while lattices have so far given quantum computers indigestion.
 
-Two problems show up in this story:
+The specific puzzle under ML-KEM and ML-DSA is called Learning With Errors, or LWE. I hand you a pile of equations, but every answer is off by a little random noise, and you have to recover the secret. Without the noise it's school algebra. With the noise it's a lattice problem, and a nasty one. (Its sibling SIS does a similar job for signatures. You won't need it for the rest of this post, I promise.)
 
-- **LWE** (Learning With Errors): I give you a pile of linear equations with a little random noise added to each answer, and you have to recover the secret. Without the noise it's school algebra. With the noise it's a lattice problem. **Module-LWE** is the version used in ML-KEM and ML-DSA.
-- **SIS** (Short Integer Solution): find a combination of some given vectors that adds up to zero using only small coefficients. **Module-SIS** is part of what makes ML-DSA signatures unforgeable.
-
-The word "Module" is where things get interesting. Plain LWE uses big random matrices, which makes keys large. The module versions add algebraic *structure*: the matrices are built from polynomials, so you can describe them with much less data. Keys get smaller and faster, which is why the standards use them. The price is that structure is something an attacker can try to exploit. Unstructured schemes like **FrodoKEM** skip the trick, keep the big random matrices, and pay for it with fatter keys.
+Then there's the word you'll see in every headline this week: *Module*. Plain LWE uses huge tables of random numbers, so keys get big. Module-LWE generates those tables from a much shorter recipe (polynomials, if you're curious), so keys are smaller and faster. That's why the standards picked it. The catch is that a recipe is a pattern, and patterns are what attackers go looking for. Schemes like FrodoKEM skip the recipe, keep the big random tables, and pay for it with fatter keys. Cryptographers call the first kind "structured" lattices and the second "unstructured".
 
 Think of it as the difference between a maze drawn by hand and a maze generated from a short formula. The formula version fits on a postcard, which is handy. It also means somebody clever might, one day, find a pattern in the formula.
 
@@ -66,24 +63,22 @@ That's exactly the kind of somebody these papers are about.
 
 ## What the Papers Actually Claim
 
-The papers live in [anthropics/formal-math/lattices](https://github.com/anthropics/formal-math/tree/main/lattices). The README says the results "were discovered by an internal research Claude model" and that the Lean formalization "was written by AI models".
+The papers live in [anthropics/formal-math/lattices](https://github.com/anthropics/formal-math/tree/main/lattices). The README says the results "were discovered by an internal research Claude model" and that the Lean formalization "was written by AI models". Lean is a language where a computer checks every single step of a proof, so "trust me, it's obvious" doesn't compile.
 
-There are four of them:
+Three of the four papers are about the foundations under lattice crypto, and the CIRG statement notes that some of the findings "strengthen the theoretical foundation for cryptography based on unstructured lattices". So in the same release where structured lattices took a hit, the FrodoKEM side got a small vote of confidence. That half of the news did not trend on X.
 
-1. *Galactic quasi-polynomial quantum algorithms for integral and module lattices*, the one everybody is talking about.
-2. *Approximate search SVP reduces to SIS and SIVP and, quantumly, to LWE and GapSVP*.
-3. *A converse of the dual attack, and a quantum equivalence of SIVP and LWE at small noise rates*.
-4. *Public-key encryption from GapSVP within Õ(n), classically*.
+The paper everybody is talking about is *Galactic quasi-polynomial quantum algorithms for integral and module lattices*. It describes a quantum algorithm that breaks Module-LWE (and its signature sibling) in *quasi-polynomial* time. A quick decoder ring for that phrase:
 
-Papers 2 to 4 are mostly about the theory under lattice crypto, and the CIRG statement notes that some of the findings "strengthen the theoretical foundation for cryptography based on unstructured lattices". So in the same release where structured lattices took a hit, unstructured ones got a small vote of confidence. That half of the news did not trend on X.
+- *Polynomial* time means "efficient". That's what an attacker dreams of.
+- *Exponential* time means "forget it, come back after the heat death of the universe". That's where we believe lattice problems live.
+- *Quasi-polynomial* sits in between, and on paper it's much closer to the dream than to "forget it".
 
-Paper 1 gives a quantum algorithm that solves search Module-LWE (and, with related results, Module-SIS) in **quasi-polynomial** time. Quick decoder ring:
+"On paper" is carrying the whole sentence, as we'll see.
 
-- *Polynomial* time (n², n³) means "efficient". That's what an attacker dreams of.
-- *Exponential* time (2ⁿ) means "forget it". That's where we believe lattice problems live.
-- *Quasi-polynomial* (2 to the power of a polynomial in log n) sits in between, much closer to polynomial than to exponential, *asymptotically*.
+The proof work is serious. It rests on no unproven assumptions, even the results it cites are proved again from scratch, and the attack is written as a program for a precisely defined quantum machine, so its running time is counted step by step instead of estimated. The fine print is in the main theorem: the guarantee only holds "for sufficiently large n", and the README says it plainly: "The results are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA."
 
-The formalization is serious work. The main theorems assume no conjecture and no published theorem: even the cited results are formalized with their proofs, the algorithms are programs for a quantum machine defined in about 1,000 lines of Lean, and running time is counted in steps of that machine. Here's the Module-LWE statement straight from the repository:
+<details>
+<summary>For the brave: the actual theorem in Lean</summary>
 
 ```lean file=PaperDefs/P01/Cases.lean
 def ModuleLWETheorem : Prop :=
@@ -94,7 +89,9 @@ def ModuleLWETheorem : Prop :=
           (time := 2 ^ (c * rank ^ 8 * n.log2 ^ 2))
 ```
 
-Look at that last line. The running time is 2 to the power of `c * rank^8 * (log n)^2`, and `∀ᶠ n in largePowersOfTwo` means "for all *sufficiently large* n". The whole story is in those two details. The README says it right below the snippet: "The results are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA."
+The last line is the running time: 2 to the power of `c * rank^8 * (log n)^2`. And `∀ᶠ n in largePowersOfTwo` is Lean for "only once n is big enough". The whole story is in those two details.
+
+</details>
 
 If you want to check the proofs yourself, `lake build` takes a little over an hour on 12 cores. It's a nicer way to spend an evening than refreshing X.
 
@@ -104,7 +101,7 @@ If you want to check the proofs yourself, `lake build` takes a little over an ho
 
 In complexity theory a *galactic algorithm* is one that beats everything else asymptotically, but only on inputs so large they will never exist on this planet. It's a real term, not marketing, and the paper puts it in the title.
 
-The paper's own "Limitations" section is refreshingly blunt. For a lattice of rank 1024, one run of the core quantum circuit prepares about **2^840 copies** of a quantum state. For comparison, the number of atoms in the observable universe is usually estimated around 2^266. The same section says the Gaussian sampler gets applied to lattices of rank greater than n⁵²·k², and for ML-KEM the ring degree n is 256. I did the arithmetic once and then decided I didn't want to see it again.
+The paper's own "Limitations" section is refreshingly blunt. For a lattice of rank 1024, one run of the core quantum circuit prepares about **2^840 copies** of a quantum state. For comparison, the number of atoms in the observable universe is usually estimated around 2^266. You'd run out of universe long before you ran out of copies, and no, more cloud credits won't fix it.
 
 [Cloudflare's analysis](https://blog.cloudflare.com/pq-is-still-safe/) puts it in practical terms:
 
