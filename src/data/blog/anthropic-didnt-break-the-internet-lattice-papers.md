@@ -135,6 +135,8 @@ This list is the part to forward to your manager.
 
 Anthropic still calls ML-KEM and ML-DSA "two of the strongest public key algorithms available", and the CIRG says the attack "falls far short of compromising the current NIST standards".
 
+Even the US government weighed in. On December 2 the Office of the National Cyber Director, the NSA and CISA published a [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) saying that, after consulting with the companies involved, recent advances "do not present an immediate and widespread threat" to the cryptography in use. It never names Anthropic or lattices, but it lands two days after the papers, so I'm going to assume it isn't about someone else. It also calls the models behind these discoveries "Super Intelligence (SI)", which is a bold rebrand for something that just told us its own attack needs more copies than there are atoms in the universe. The actual ask is the usual one: industry and government should "expeditiously upgrade" their infrastructure, in line with Executive Order 14412 on post-quantum readiness, signed in June.
+
 ---
 
 ## The Sentence You Should Actually Worry About
@@ -169,7 +171,7 @@ So reacting to a galactic attack on the new locks by keeping the old locks, the 
 
 None of this is new advice. The papers just made it harder to postpone. The CIRG statement is the best checklist, with a couple of practical items from CSO Online's analysts:
 
-- **Keep migrating.** If you terminate TLS behind a CDN or a modern reverse proxy, a lot of this may already be done for you. Cloudflare says 73% of human traffic to its network already uses post-quantum encryption. And in a December 3 update, Cloudflare wrote that, "based on our own risk analysis and the NSA's joint statement", it moved its own deadline to be fully post-quantum [from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/). Their reaction to the papers was to hurry up.
+- **Keep migrating.** If you terminate TLS behind a CDN or a modern reverse proxy, a lot of this may already be done for you. Cloudflare says 73% of human traffic to its network already uses post-quantum encryption. And in a December 3 update, Cloudflare wrote that, "based on our own risk analysis and the NSA's joint statement" (the one above), it moved its own deadline to be fully post-quantum [from 2029 to 2027](https://blog.cloudflare.com/project-quantum-leap/). Their reaction to the papers was to hurry up.
 - **Use the highest security level each application can afford.** The CIRG recommends exactly this for anyone adopting the current NIST standards. A bigger parameter set is cheap insurance against "the attack got better".
 - **Go hybrid.** Combine schemes with different mathematical foundations (for example a classical exchange plus ML-KEM), so an attacker has to break both.
 - **Build for crypto-agility.** In the CIRG's words: "we recommend designing agile systems so that individual schemes can be replaced quickly if the need arises". In practice: know where your crypto lives (libraries, certificates, HSMs, config), avoid hardcoded algorithm choices, and make swapping one a config change plus a deploy, not a rewrite.
@@ -199,6 +201,7 @@ The tins of beans can go back in the cupboard. The crypto inventory can't wait a
 
 - [CIRG statement](https://cirg.org/statements/1/): the official assessment and recommendations. Start here.
 - [anthropics/formal-math/lattices](https://github.com/anthropics/formal-math/tree/main/lattices): the four papers and the Lean 4 formalization.
+- [ONCD, NSA and CISA joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities): the US government's take, short and very careful.
 - [Cloudflare: PQ is still safe](https://blog.cloudflare.com/pq-is-still-safe/): the cost estimates and the qubit counts.
 - [MIT Technology Review: Anthropic's bombshell cryptography breakthrough is kind of fine, actually](https://technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually)
 - [CSO Online: crypto-agility put to the test](https://www.csoonline.com/article/4255093/anthropics-ai-driven-cryptography-breakthrough-puts-enterprise-crypto-agility-to-the-test.html)
