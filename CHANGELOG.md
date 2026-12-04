@@ -1,3 +1,9 @@
+## [1.10.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.9.0...v1.10.0) (2026-12-04)
+
+### Features
+
+* **blog:** publish post on Anthropic's lattice papers ([f6741a7](https://github.com/davidemaggi/MonkeyProof/commit/f6741a778fd6af3518ed3fe6924d86eb2a142d88))
+
 ## [1.9.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.8.1...v1.9.0) (2026-11-28)
 
 ### Features
