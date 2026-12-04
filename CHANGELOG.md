@@ -1,3 +1,9 @@
+## [1.10.2](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.1...v1.10.2) (2026-12-04)
+
+### Bug Fixes
+
+* **blog:** add the ONCD/NSA/CISA joint statement to the lattice post ([6f0656b](https://github.com/davidemaggi/MonkeyProof/commit/6f0656b9ff990c4670d6fb7faea02a190bc71f7d))
+
 ## [1.10.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.0...v1.10.1) (2026-12-04)
 
 ### Bug Fixes
