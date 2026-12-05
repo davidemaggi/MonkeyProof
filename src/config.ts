@@ -48,6 +48,14 @@ export const SITE = {
     text: "Edit this post",
     url: "https://github.com/davidemaggi/MonkeyProof/edit/main/",
   },
+  // Self-hosted Umami (cookieless). Loaded only in production builds, only on `domains`.
+  // Setup: docker/umami/README.md. Bump UPDATED in src/pages/privacy.astro when you turn it on.
+  analytics: {
+    enabled: true,
+    scriptUrl: "https://stats.davidemaggi.dev/script.js",
+    websiteId: "7084d7ae-ae46-4b84-bb99-386837a28835", // from Umami → Settings → Websites
+    domains: ["monkeyproof.dev"],
+  },
   dynamicOgImage: true,
   dir: "ltr", // "rtl" | "auto"
   lang: "en", // html lang code. Set this empty and default will be "en"

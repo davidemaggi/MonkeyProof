@@ -1,0 +1,53 @@
+# Self-hosted Umami for monkeyproof.dev (and davidemaggi.dev). See README.md.
+# Deployed as a Portainer stack; set the variables below in the stack's "Environment variables".
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:${UMAMI_TAG:-latest}
+    container_name: umami
+    # No published port: cloudflared reaches it as http://umami:3000 over the shared network.
+    networks:
+      - default
+      - tunnel
+    environment:
+      DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (Portainer stack env or .env)}@db:5432/umami
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET (Portainer stack env or .env)}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:?Set TWO_FACTOR_ENCRYPTION_KEY (Portainer stack env or .env)}
+      # Rotate the session hash daily (Umami's default is monthly). The privacy page relies on this.
+      SALT_ROTATION: daily
+      DISABLE_TELEMETRY: 1
+      # Optional: serve the tracker under another name so ad blockers skip it less often.
+      # TRACKER_SCRIPT_NAME: ${TRACKER_SCRIPT_NAME:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/heartbeat || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: postgres:17-alpine
+    container_name: umami-db
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (Portainer stack env or .env)}
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:?Set TUNNEL_NETWORK to the Docker network cloudflared is on}
+
+volumes:
+  umami-db-data:

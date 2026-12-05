@@ -63,6 +63,9 @@ function stringifyJsonLdSafe(value: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+const analytics = SITE.analytics;
+const analyticsOn = import.meta.env.PROD && analytics.enabled && Boolean(analytics.websiteId);
+
 const prefsBoot = {
   theme: SITE.appearance.theme,
   wallpaper: SITE.appearance.wallpaper,
@@ -131,6 +134,23 @@ const prefsBoot = {
     {
       PUBLIC_GOOGLE_SITE_VERIFICATION && (
         <meta name="google-site-verification" content={PUBLIC_GOOGLE_SITE_VERIFICATION} />
+      )
+    }
+
+    {
+      /* Umami hooks history.pushState, so ClientRouter navigations are counted too.
+         Query and hash are dropped (they only carry ?theme=&wallpaper= handoffs). */
+      analyticsOn && (
+        <script
+          is:inline
+          defer
+          src={analytics.scriptUrl}
+          data-website-id={analytics.websiteId}
+          data-domains={analytics.domains.join(",")}
+          data-exclude-search="true"
+          data-exclude-hash="true"
+          data-do-not-track="true"
+        />
       )
     }
 
