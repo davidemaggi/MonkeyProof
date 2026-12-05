@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.2...v1.11.0) (2026-12-05)
+
+### Features
+
+* **analytics:** add self-hosted Umami visit statistics ([b25809c](https://github.com/davidemaggi/MonkeyProof/commit/b25809cae52154b0fc2e9c66aec6f7731a63f1c1))
+
 ## [1.10.2](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.1...v1.10.2) (2026-12-04)
 
 ### Bug Fixes
