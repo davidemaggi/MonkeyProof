@@ -29,7 +29,7 @@ Davide talks in Italian; the social copy is in English (like the blog) unless he
    `https://raw.githubusercontent.com/davidemaggi/MonkeyProof/main/public/social/<slug>.jpg`
 4. **Approval card.** Show Davide, per channel: the exact text, character count, image, first comment. Wait for the OK.
 5. **Publish** (see *Calling the webhook*).
-6. **Hand over the X copy** in a fenced block, ready to paste on x.com.
+6. **Hand over the manual copy** (X and daily.dev) in fenced blocks, ready to paste.
    Also remind Davide to **repost the LinkedIn post as the MonkeyProof Page** (Repost → switch identity to the Page). Posting as the Page via API needs the Community Management API (separate app, LinkedIn approval), which Davide chose not to pursue.
 7. **Verify**: check the execution in n8n (MCP `get_execution`, or the Executions tab) and report what posted where, with links if the output has them. If a channel failed, say which and why; don't silently retry.
 
@@ -39,10 +39,13 @@ Davide talks in Italian; the social copy is in English (like the blog) unless he
 | --- | --- | --- | --- | --- |
 | LinkedIn | `linkedin` | ~3000 (aim 900–1300) | `imageUrl` (JPG/PNG), uploaded natively | In `firstComment`, never in the body |
 | X | `x` | 280 (a URL counts as 23) | Not uploaded: X renders the post's Open Graph card from the URL | In the text |
+| daily.dev | manual only | 250 (commentary) | None: daily.dev builds the card from the post's Open Graph tags | Pasted separately in *Share a link* |
 
 X copy: one sharp hook line plus the URL. No threads (the workflow posts a single tweet), 0–1 hashtags.
 
 **X is manual by default.** The X API has no free tier since February 2026 (pay-per-use: about $0.015 per post, $0.20 per post containing a URL, prepaid credits). Davide chose to post on X by hand: write the X copy, include it in the approval card, and hand it over ready to paste. Don't send `x` in `channels` unless Davide explicitly says X credits are loaded and asks to automate it. The X branch stays in the workflow, ready for that day.
+
+**daily.dev is manual.** Davide shares the link himself (composer → *Share a link*, to Everyone and/or his Squads). Give him the post URL and a commentary of at most 250 characters, in a fenced block: one or two plain sentences for developers that say what the article finds, with a concrete fact or number from it. No hashtags, no emoji, no "link in comment". Count the characters with `wc -m`. The daily.dev Public API could post to a Squad (`POST /squads/{id}/posts`), but it needs daily.dev Plus and only targets Squads, so Davide chose not to automate it.
 
 ## Calling the webhook
 
