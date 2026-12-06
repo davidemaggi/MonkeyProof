@@ -28,7 +28,8 @@ The tone is anything but serious. Casual, humorous, self-ironic, like a chat at 
 3. **Draft** the full post into `src/data/blog/<kebab-case-slug>.md` (use `.mdx` only when a component such as `<GalleryEmbed />` is needed).
 4. **Humanizer pass** on the prose (see *Sounding human* below). If the `humanizer` skill is available, invoke it in file mode on the post, passing the house-style overrides listed below; otherwise apply the condensed rules in that section yourself. Either way, the existing posts in `src/data/blog/` are the voice sample.
 5. **Self-review** against the checklist below before handing it over.
-6. **Hand over** with: what you wrote, open TODOs, the image suggestions, anything you could not verify, and a one-line note on what the humanizer pass changed (or "nothing notable").
+6. **Image hand-off, without asking.** Whenever the post has image suggestions or no `mainImage`, use the `monkeyproof-images` skill to write the Codex hand-off prompt (cover plus every `IMAGE SUGGESTION`) to `raw/codex-<slug>-images-prompt.md` (gitignored) as part of the same turn. Don't offer it as an option: Davide expects it every time.
+7. **Hand over** with: what you wrote, open TODOs, the image suggestions and the path of the Codex prompt file, anything you could not verify, and a one-line note on what the humanizer pass changed (or "nothing notable").
 
 When editing an existing post, preserve Davide's voice and structure; fix, tighten, and flag rather than rewrite wholesale. Bump `modDatetime` only for substantive changes. The humanizer pass still applies to any prose you add or rewrite; on Davide's own untouched paragraphs, flag tells instead of silently rewriting them.
 
