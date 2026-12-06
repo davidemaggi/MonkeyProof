@@ -1,3 +1,11 @@
+## [1.12.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.11.0...v1.12.0) (2026-12-06)
+
+### Features
+
+* **brand:** switch to the new sunglasses mascot logo ([229d3d4](https://github.com/davidemaggi/MonkeyProof/commit/229d3d4777b6941f6dac9f8c91933f9db0307f2b))
+* **pwa:** make the blog installable and readable offline ([d972aae](https://github.com/davidemaggi/MonkeyProof/commit/d972aae95a66b38f5633b6fff18a62da817f332b))
+* **seo:** add twitter:creator meta for author attribution ([c67d4a4](https://github.com/davidemaggi/MonkeyProof/commit/c67d4a454236afd4a4f29f6a80adc72e1579e54f))
+
 ## [1.11.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.10.2...v1.11.0) (2026-12-05)
 
 ### Features
