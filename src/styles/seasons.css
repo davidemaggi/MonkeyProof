@@ -274,3 +274,30 @@ html:not([data-season="xmas"]) .season-variant--xmas,
 html:not([data-season="winter"]) .season-variant--winter {
   display: none;
 }
+
+/* ---------- Birthday confetti (src/scripts/confetti.ts) ---------- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin));
+    opacity: 0.2;
+  }
+}

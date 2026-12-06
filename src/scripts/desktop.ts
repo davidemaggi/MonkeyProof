@@ -8,6 +8,7 @@
  */
 import { SITE, WALLPAPERS, type Theme, type Wallpaper, type WallpaperPref } from "@/config";
 import { SEASONS, type SeasonId } from "@/seasons";
+import { maybeBirthdayConfetti } from "@/scripts/confetti";
 
 declare global {
   interface Window {
@@ -179,6 +180,8 @@ const onPageLoad = () => {
       /* not open */
     }
   });
+
+  maybeBirthdayConfetti();
 };
 
 document.addEventListener("astro:page-load", onPageLoad);
