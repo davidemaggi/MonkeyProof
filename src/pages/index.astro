@@ -7,7 +7,8 @@ import Icon from "@/components/Icon.astro";
 import AudioControl from "@/components/AudioControl.astro";
 import Banana from "@/components/Banana.astro";
 import { Image } from "astro:assets";
-import logo from "@/assets/logo/monkeyproof-logo.png";
+import { DEFAULT_LOGO, logoFor } from "@/utils/seasonalLogos";
+import { VARIANTS } from "@/seasons";
 import getSortedPosts from "@/utils/getSortedPosts";
 import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
@@ -131,15 +132,30 @@ const termPosts = posts.slice(0, 5).map(p => ({ title: p.data.title, href: getEn
       </ul>
     </div>
 
-    <Image
-      class="hero__mascot"
-      src={logo}
-      alt="MonkeyProof logo: a grinning monkey in code-tag sunglasses resting on a banana"
-      widths={[160, 240, 320, 480]}
-      sizes="(max-width: 1080px) 120px, 240px"
-      loading="eager"
-      fetchpriority="high"
-    />
+    <!-- Every logo variant is rendered; seasons.css shows the active one. -->
+    <div class="hero__mascot">
+      <Image
+        class="season-variant season-variant--default"
+        src={DEFAULT_LOGO}
+        alt="MonkeyProof logo: a grinning monkey in code-tag sunglasses resting on a banana"
+        widths={[160, 240, 320, 480]}
+        sizes="(max-width: 1080px) 120px, 240px"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {
+        VARIANTS.map(v => (
+          <Image
+            class={`season-variant season-variant--${v}`}
+            src={logoFor(v)}
+            alt="MonkeyProof logo, seasonal edition"
+            widths={[160, 240, 320, 480]}
+            sizes="(max-width: 1080px) 120px, 240px"
+            loading="lazy"
+          />
+        ))
+      }
+    </div>
 
     <aside class="hero__widgets" aria-label="At a glance">
       {
@@ -525,6 +541,12 @@ const termPosts = posts.slice(0, 5).map(p => ({ title: p.data.title, href: getEn
 
   .hero__mascot:hover {
     transform: rotate(-4deg) scale(1.03);
+  }
+
+  .hero__mascot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .widget--link {

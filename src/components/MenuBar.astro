@@ -6,7 +6,7 @@
 import Icon from "@/components/Icon.astro";
 import DaveOsLogo from "@/components/DaveOsLogo.astro";
 import AudioControl from "@/components/AudioControl.astro";
-import Banana from "@/components/Banana.astro";
+import BrandGlyph from "@/components/BrandGlyph.astro";
 import { SITE, BASE_WALLPAPERS } from "@/config";
 import { SEASON_IDS, SEASONS } from "@/seasons";
 import { NAV_LINKS } from "@/constants";
@@ -37,7 +37,7 @@ const WALLPAPER_LABELS: Record<(typeof BASE_WALLPAPERS)[number], string> = {
       <DaveOsLogo />
     </a>
     <a class="menubar__item menubar__app" href="/" aria-label={`${SITE.title} home`}>
-      Monkey<Banana size={15} />Proof
+      Monkey<BrandGlyph size={15} />Proof
     </a>
     <nav class="menubar__nav" aria-label="Main">
       {

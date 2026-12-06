@@ -259,3 +259,18 @@
     opacity: 1;
   }
 }
+
+/* ---------- Variants (hero logo, menu bar glyph) ----------
+   Markup renders every variant; these rules hide all but the active one.
+   Priority: birthday → season → default. */
+html[data-season] .season-variant--default,
+html[data-birthday] .season-variant--default,
+html:not([data-birthday]) .season-variant--birthday,
+html[data-birthday] .season-variant:not(.season-variant--birthday),
+html:not([data-season="spring"]) .season-variant--spring,
+html:not([data-season="summer"]) .season-variant--summer,
+html:not([data-season="autumn"]) .season-variant--autumn,
+html:not([data-season="xmas"]) .season-variant--xmas,
+html:not([data-season="winter"]) .season-variant--winter {
+  display: none;
+}
