@@ -1,3 +1,23 @@
+## [1.13.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.12.0...v1.13.0) (2026-12-06)
+
+### Features
+
+* **seasons:** accept Italian file names and logos with text in the art import ([07c26bf](https://github.com/davidemaggi/MonkeyProof/commit/07c26bf4b49175820ee5afcc0253e5e7abfcda3e))
+* **seasons:** add seasonal swatches to the control center ([babf57a](https://github.com/davidemaggi/MonkeyProof/commit/babf57a0dc84b44def7a7fe0af9e3b819123f345))
+* **seasons:** add the raw art import script and document seasonal themes ([315523a](https://github.com/davidemaggi/MonkeyProof/commit/315523a6864472749565592db2de8a828bdc7c83))
+* **seasons:** add the seasonal calendar and its resolution logic ([ccd309e](https://github.com/davidemaggi/MonkeyProof/commit/ccd309e0d25250deff53b498792734b48bb42fd2))
+* **seasons:** add the seasonal logos and OG images ([af671a0](https://github.com/davidemaggi/MonkeyProof/commit/af671a04315e0aa4b49a2986e4dd18488e22b331))
+* **seasons:** add the seasonal palettes and decorations ([5718bfb](https://github.com/davidemaggi/MonkeyProof/commit/5718bfbbd232df2273dc33dafccd50a584536521))
+* **seasons:** celebrate the birthday with a one-off confetti burst ([4b1f6a5](https://github.com/davidemaggi/MonkeyProof/commit/4b1f6a5eb6b9c6317e7158581e0572a94f3f1770))
+* **seasons:** preview any day from the menu bar clock, seasonal by default ([c01f933](https://github.com/davidemaggi/MonkeyProof/commit/c01f933d420b4bcb0b5f832768c4502c90078333))
+* **seasons:** resolve the seasonal wallpaper before first paint ([41ce967](https://github.com/davidemaggi/MonkeyProof/commit/41ce967a507d3720cb837c5bfaf4daaf76080870))
+* **seasons:** serve a seasonal default OG image from nginx ([c505f79](https://github.com/davidemaggi/MonkeyProof/commit/c505f7950659ae570338fca041c407f22581524e))
+* **seasons:** switch logo, favicon and menu bar glyph with the season ([0715867](https://github.com/davidemaggi/MonkeyProof/commit/07158674d90086191ffe3d9ca6454546288bb53e))
+
+### Bug Fixes
+
+* **seasons:** show a single logo variant and brighten the christmas lights ([944c430](https://github.com/davidemaggi/MonkeyProof/commit/944c430ea379ed7d91df6695c148d03012a982ee))
+
 ## [1.12.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.11.0...v1.12.0) (2026-12-06)
 
 ### Features
