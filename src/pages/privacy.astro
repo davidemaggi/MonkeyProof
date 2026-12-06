@@ -95,7 +95,9 @@ const analyticsHost = analyticsOn ? new URL(SITE.analytics.scriptUrl).hostname :
         <p>
           Your chosen theme, wallpaper, and focus mode are saved in your browser's
           <code>localStorage</code> (keys <code>mp.theme</code>, <code>mp.wallpaper</code>,
-          <code>mp.focus</code>). They never leave your device and are never sent to a server. You can
+          <code>mp.focus</code>), together with the current season (<code>mp.period</code>, so a new
+          season&apos;s look is shown once when it starts) and the year of the last birthday confetti
+          (<code>mp.birthday</code>). They never leave your device and are never sent to a server. You can
           clear them at any time from your browser settings. When you jump to or from
           <a href={SITE.daveos.url}>{SITE.daveos.label}</a>, the theme and wallpaper travel along in the
           link (<code>?theme=&amp;wallpaper=</code>) so both sites look the same. That's all they do.

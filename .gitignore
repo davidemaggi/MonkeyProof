@@ -38,3 +38,6 @@ material/
 .impeccable/*.local.json
 .claude/skills/impeccable/scripts/bin/
 __pycache__/
+
+# Raw seasonal artwork (processed by scripts/import-seasonal-art.sh)
+raw/
