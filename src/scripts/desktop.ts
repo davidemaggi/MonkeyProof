@@ -6,7 +6,7 @@
  * The initial attributes are set by src/scripts/appearance-boot.js (inlined in Layout.astro)
  * before first paint; this module only reacts to the user.
  */
-import { SITE, WALLPAPERS, type Theme, type Wallpaper, type WallpaperPref } from "@/config";
+import { SITE, WALLPAPER_CHOICES, type Theme, type Wallpaper, type WallpaperPref } from "@/config";
 import { SEASONS, type SeasonId } from "@/seasons";
 import { maybeBirthdayConfetti } from "@/scripts/confetti";
 
@@ -72,7 +72,7 @@ export const setTheme = (theme: Theme) => {
 };
 
 export const setWallpaper = (pref: WallpaperPref) => {
-  if (pref !== "seasonal" && !WALLPAPERS.includes(pref)) return;
+  if (!WALLPAPER_CHOICES.includes(pref)) return;
   store(STORAGE.wallpaper, pref);
   setViewDate(null);
   // Re-resolve through the boot script: season, birthday and favicon follow.

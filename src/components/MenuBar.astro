@@ -8,7 +8,6 @@ import DaveOsLogo from "@/components/DaveOsLogo.astro";
 import AudioControl from "@/components/AudioControl.astro";
 import BrandGlyph from "@/components/BrandGlyph.astro";
 import { SITE, BASE_WALLPAPERS } from "@/config";
-import { SEASON_IDS, SEASONS } from "@/seasons";
 import { NAV_LINKS } from "@/constants";
 
 const path = Astro.url.pathname;
@@ -99,22 +98,6 @@ const WALLPAPER_LABELS: Record<(typeof BASE_WALLPAPERS)[number], string> = {
 
   <p class="popover__label" id="cc-wallpaper">Pick a wallpaper</p>
   <div class="swatches" role="group" aria-labelledby="cc-wallpaper">
-    {
-      BASE_WALLPAPERS.map(wp => (
-        <button
-          type="button"
-          class={`swatch swatch--${wp}`}
-          data-set-wallpaper={wp}
-          aria-pressed="false"
-          aria-label={WALLPAPER_LABELS[wp]}
-          title={WALLPAPER_LABELS[wp]}
-        />
-      ))
-    }
-  </div>
-
-  <p class="popover__label" id="cc-seasons">Or follow the seasons</p>
-  <div class="swatches" role="group" aria-labelledby="cc-seasons">
     <button
       type="button"
       class="swatch swatch--seasonal"
@@ -124,14 +107,14 @@ const WALLPAPER_LABELS: Record<(typeof BASE_WALLPAPERS)[number], string> = {
       title="Seasonal (auto)"
     />
     {
-      SEASON_IDS.map(id => (
+      BASE_WALLPAPERS.map(wp => (
         <button
           type="button"
-          class={`swatch swatch--${id}`}
-          data-set-wallpaper={id}
+          class={`swatch swatch--${wp}`}
+          data-set-wallpaper={wp}
           aria-pressed="false"
-          aria-label={SEASONS[id].label}
-          title={SEASONS[id].label}
+          aria-label={WALLPAPER_LABELS[wp]}
+          title={WALLPAPER_LABELS[wp]}
         />
       ))
     }
@@ -408,13 +391,12 @@ const WALLPAPER_LABELS: Record<(typeof BASE_WALLPAPERS)[number], string> = {
 
   .swatches {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
     gap: 6px;
   }
 
   .swatch {
     aspect-ratio: 1;
-    min-height: 32px;
     border: 1px solid var(--glass-border);
     border-radius: 10px;
     transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
@@ -436,11 +418,6 @@ const WALLPAPER_LABELS: Record<(typeof BASE_WALLPAPERS)[number], string> = {
   .swatch--prism { background: radial-gradient(circle at 20% 20%, #ff4d6d, transparent 55%), radial-gradient(circle at 85% 30%, #b46cff, transparent 55%), radial-gradient(circle at 50% 100%, #4cc9f0, transparent 60%), #07050e; }
   .swatch--pearl { background: radial-gradient(circle at 20% 20%, #c4b5fd, transparent 60%), radial-gradient(circle at 85% 70%, #a5e4fc, transparent 55%), radial-gradient(circle at 50% 100%, #fbcfe8, transparent 60%), #f4f2fb; }
   .swatch--seasonal { background: conic-gradient(from 210deg, #ff7eb6 0 20%, #f5a606 0 40%, #cd3a09 0 60%, #dc0e07 0 80%, #1678c0 0), #06070d; }
-  .swatch--spring { background: radial-gradient(circle at 20% 20%, #ff7eb6, transparent 60%), radial-gradient(circle at 85% 70%, #239ef0, transparent 55%), radial-gradient(circle at 50% 100%, #85a304, transparent 60%), #050810; }
-  .swatch--summer { background: radial-gradient(circle at 20% 20%, #119ff2, transparent 60%), radial-gradient(circle at 85% 30%, #f5a606, transparent 55%), radial-gradient(circle at 50% 100%, #e3350e, transparent 60%), #020a14; }
-  .swatch--autumn { background: radial-gradient(circle at 20% 25%, #fc9904, transparent 60%), radial-gradient(circle at 80% 70%, #cd3a09, transparent 55%), radial-gradient(circle at 40% 100%, #0c6eb6, transparent 60%), #0a0503; }
-  .swatch--xmas { background: radial-gradient(circle at 20% 20%, #dc0e07, transparent 60%), radial-gradient(circle at 85% 70%, #fb9008, transparent 55%), radial-gradient(circle at 50% 100%, #15803d, transparent 60%), #010612; }
-  .swatch--winter { background: radial-gradient(circle at 20% 20%, #1678c0, transparent 60%), radial-gradient(circle at 85% 70%, #96cdf3, transparent 55%), radial-gradient(circle at 50% 100%, #0a345d, transparent 60%), #020a19; }
 
   .cc-toggle {
     display: grid;

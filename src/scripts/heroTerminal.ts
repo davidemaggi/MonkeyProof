@@ -5,16 +5,16 @@
  * The banana bomb lives in its own module and is only fetched when someone
  * actually types `go-bananas`.
  */
-import { SITE, WALLPAPERS, type Theme, type WallpaperPref } from "@/config";
+import { SITE, WALLPAPER_CHOICES, type Theme, type WallpaperPref } from "@/config";
 import {
   currentTheme,
   currentWallpaper,
+  currentPref,
   daveosWallpaper,
   setTheme,
   setWallpaper,
 } from "@/scripts/desktop";
 
-const WALLPAPER_CHOICES: readonly WallpaperPref[] = [...WALLPAPERS, "seasonal"];
 
 type Post = { title: string; href: string };
 type Line = string | Node;
@@ -157,11 +157,11 @@ const init = () => {
         return print("term-ok", `theme -> ${next}`);
       }
       case "wallpaper": {
-        if (!arg)
-          return print(
-            "",
-            `now: ${currentWallpaper()}. options: ${WALLPAPER_CHOICES.join(", ")}`,
-          );
+        if (!arg) {
+          const now =
+            currentPref() === "seasonal" ? `seasonal (${currentWallpaper()})` : currentWallpaper();
+          return print("", `now: ${now}. options: ${WALLPAPER_CHOICES.join(", ")}`);
+        }
         if (!WALLPAPER_CHOICES.includes(arg as WallpaperPref))
           return print(
             "term-err",

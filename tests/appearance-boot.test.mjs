@@ -11,7 +11,7 @@ function load() {
     __mpBoot: {
       theme: "dark",
       wallpaper: "aurora",
-      wallpapers: ["aurora", "cobalt", ...SEASON_IDS],
+      wallpapers: ["aurora", "cobalt"],
       seasonIds: [...SEASON_IDS],
       seasons: SEASON_RANGES,
       birthday: BIRTHDAY,
@@ -77,11 +77,12 @@ test("resolve: a manual pick sticks inside the same period", () => {
   assert.equal(r.season, null);
 });
 
-test("resolve: a manually picked season is a season too", () => {
+test("resolve: a season stored as a manual pick (old versions) becomes seasonal", () => {
   const { resolve } = load();
   const r = resolve("winter", "summer-2027", "summer-2027", d(2027, 7, 1), null);
-  assert.equal(r.wallpaper, "winter");
-  assert.equal(r.season, "winter");
+  assert.equal(r.pref, "seasonal");
+  assert.equal(r.wallpaper, "summer");
+  assert.equal(r.season, "summer");
 });
 
 test("resolve: unknown preference falls back to seasonal", () => {

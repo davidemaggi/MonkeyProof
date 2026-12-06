@@ -10,13 +10,19 @@ export const BASE_WALLPAPERS = [
   "pearl",
 ] as const;
 
-/** Base presets (shared with DaveOS) plus the seasonal wallpapers (blog only). */
+/**
+ * Every value data-wallpaper can take: the base presets (shared with DaveOS)
+ * plus the seasonal wallpapers (blog only). Seasons are not picked one by one:
+ * the "seasonal" preference shows the one matching the date.
+ */
 export const WALLPAPERS = [...BASE_WALLPAPERS, ...SEASON_IDS] as const;
 
 export type BaseWallpaper = (typeof BASE_WALLPAPERS)[number];
 export type Wallpaper = (typeof WALLPAPERS)[number];
 /** What the visitor chose: a wallpaper, or "seasonal" to follow the calendar. */
-export type WallpaperPref = Wallpaper | "seasonal";
+export type WallpaperPref = BaseWallpaper | "seasonal";
+/** What the control center and the hero terminal offer. */
+export const WALLPAPER_CHOICES: readonly WallpaperPref[] = ["seasonal", ...BASE_WALLPAPERS];
 export type Theme = "dark" | "light";
 
 export const SITE = {

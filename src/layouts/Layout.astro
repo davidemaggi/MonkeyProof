@@ -2,7 +2,7 @@
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
-import { SITE, WALLPAPERS } from "@/config";
+import { SITE, BASE_WALLPAPERS } from "@/config";
 import Wallpaper from "@/components/Wallpaper.astro";
 import MenuBar from "@/components/MenuBar.astro";
 import Footer from "@/components/Footer.astro";
@@ -75,7 +75,8 @@ const analyticsOn = import.meta.env.PROD && analytics.enabled && Boolean(analyti
 const appearanceBoot = {
   theme: SITE.appearance.theme,
   wallpaper: SITE.appearance.wallpaper,
-  wallpapers: WALLPAPERS,
+  // Wallpapers a visitor can pick (or hand over from DaveOS); seasons come from "seasonal".
+  wallpapers: BASE_WALLPAPERS,
   seasonIds: SEASON_IDS,
   seasons: SEASON_RANGES,
   birthday: BIRTHDAY,
