@@ -84,10 +84,33 @@ test("resolve: a manually picked season is a season too", () => {
   assert.equal(r.season, "winter");
 });
 
-test("resolve: unknown preference falls back to the default wallpaper", () => {
+test("resolve: unknown preference falls back to seasonal", () => {
   const { resolve } = load();
   const r = resolve("nope", "summer-2027", "summer-2027", d(2027, 7, 1), null);
-  assert.equal(r.wallpaper, "aurora");
+  assert.equal(r.pref, "seasonal");
+  assert.equal(r.wallpaper, "summer");
+});
+
+test("resolve: a new visitor gets seasonal", () => {
+  const { resolve } = load();
+  const r = resolve(null, "xmas-2026", null, d(2026, 12, 24), null);
+  assert.equal(r.pref, "seasonal");
+  assert.equal(r.wallpaper, "xmas");
+});
+
+test("resolve: the clock date drives the seasonal theme", () => {
+  const { resolve } = load();
+  const r = resolve("seasonal", "summer-2027", "summer-2027", d(2027, 7, 1), null, d(2027, 4, 28));
+  assert.equal(r.pref, "seasonal");
+  assert.equal(r.wallpaper, "spring");
+  assert.equal(r.birthday, true);
+});
+
+test("resolve: the clock date is ignored for a manual pick", () => {
+  const { resolve } = load();
+  const r = resolve("cobalt", "summer-2027", "summer-2027", d(2027, 7, 1), null, d(2027, 12, 25));
+  assert.equal(r.wallpaper, "cobalt");
+  assert.equal(r.birthday, false);
 });
 
 test("resolve: forced season (dev) wins over the date", () => {

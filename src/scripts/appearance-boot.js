@@ -51,22 +51,22 @@
 
   /*
    * pref: stored mp.wallpaper (or null); period: current period key;
-   * storedPeriod: stored mp.period (or null); forcedSeason: dev override.
-   * A new period (or no preference at all) resets the choice to "seasonal".
+   * storedPeriod: stored mp.period (or null); date: today;
+   * forcedSeason: dev override; viewDate: the date picked from the menu bar
+   * clock (easter egg), honored only while following the seasons.
+   * A new period, no preference or an unknown one means "seasonal".
    */
-  function resolve(pref, period, storedPeriod, date, forcedSeason) {
-    var nextPref = storedPeriod !== period || !pref ? "seasonal" : pref;
-    var wallpaper =
-      nextPref === "seasonal"
-        ? forcedSeason || seasonFor(date)
-        : cfg.wallpapers.indexOf(nextPref) !== -1
-          ? nextPref
-          : cfg.wallpaper;
+  function resolve(pref, period, storedPeriod, date, forcedSeason, viewDate) {
+    var known = pref === "seasonal" || cfg.wallpapers.indexOf(pref) !== -1;
+    var nextPref = storedPeriod !== period || !known ? "seasonal" : pref;
+    var seasonal = nextPref === "seasonal";
+    var shown = seasonal && viewDate ? viewDate : date;
+    var wallpaper = seasonal ? forcedSeason || seasonFor(shown) : nextPref;
     return {
       pref: nextPref,
       wallpaper: wallpaper,
       season: isSeason(wallpaper) ? wallpaper : null,
-      birthday: isBirthday(date),
+      birthday: isBirthday(shown),
     };
   }
 
@@ -92,10 +92,22 @@
     return new URLSearchParams(location.search).get(name);
   }
 
+  function parseDate(value) {
+    var m = value && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+
   function today() {
-    var forced = devParam("date");
-    var m = forced && /^(\d{4})-(\d{2})-(\d{2})$/.exec(forced);
-    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+    return parseDate(devParam("date")) || new Date();
+  }
+
+  // Easter egg: a date picked from the menu bar clock, kept for this tab only.
+  function viewDate() {
+    try {
+      return parseDate(sessionStorage.getItem("mp.date"));
+    } catch (e) {
+      return null;
+    }
   }
 
   function forcedSeason() {
@@ -124,7 +136,8 @@
     var el = doc.documentElement;
     var now = today();
     var period = periodKey(now);
-    var r = resolve(read("mp.wallpaper"), period, read("mp.period"), now, forcedSeason());
+    var view = viewDate();
+    var r = resolve(read("mp.wallpaper"), period, read("mp.period"), now, forcedSeason(), view);
     write("mp.period", period);
     write("mp.wallpaper", r.pref);
 
@@ -136,6 +149,9 @@
     else delete el.dataset.season;
     if (r.birthday) el.dataset.birthday = "true";
     else delete el.dataset.birthday;
+    if (view && r.pref === "seasonal") {
+      el.dataset.viewDate = view.getFullYear() + "-" + mmdd(view);
+    } else delete el.dataset.viewDate;
     el.dataset.focus = read("mp.focus") === "true" ? "true" : "false";
     syncFavicons(doc, r.birthday ? "birthday" : r.season);
   }
@@ -147,6 +163,7 @@
     isBirthday: isBirthday,
     resolve: resolve,
     today: today,
+    viewDate: viewDate,
     apply: apply,
   };
 

@@ -13,7 +13,7 @@ import { maybeBirthdayConfetti } from "@/scripts/confetti";
 declare global {
   interface Window {
     /* Exposed by src/scripts/appearance-boot.js (inlined in Layout.astro). */
-    mpAppearance: { apply: (doc: Document) => void };
+    mpAppearance: { apply: (doc: Document) => void; today: () => Date };
   }
 }
 
@@ -74,9 +74,11 @@ export const setTheme = (theme: Theme) => {
 export const setWallpaper = (pref: WallpaperPref) => {
   if (pref !== "seasonal" && !WALLPAPERS.includes(pref)) return;
   store(STORAGE.wallpaper, pref);
+  setViewDate(null);
   // Re-resolve through the boot script: season, birthday and favicon follow.
   window.mpAppearance.apply(document);
   reflectControls();
+  tickClock();
 };
 
 const toggleFocus = () => {
@@ -85,6 +87,47 @@ const toggleFocus = () => {
   store(STORAGE.focus, String(next));
   reflectControls();
 };
+
+/* ---------- Clock easter egg: preview the seasonal theme on another day ---------- */
+
+const VIEW_DATE = "mp.date";
+const isoDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/** Stores (or clears) the picked day for this tab; today or empty clears it. */
+const setViewDate = (value: string | null) => {
+  try {
+    if (value && value !== isoDate(window.mpAppearance.today())) {
+      sessionStorage.setItem(VIEW_DATE, value);
+    } else {
+      sessionStorage.removeItem(VIEW_DATE);
+    }
+  } catch {
+    /* storage unavailable: nothing to preview */
+  }
+};
+
+const openDatePicker = (clock: HTMLElement) => {
+  if (currentPref() !== "seasonal") return;
+  const input = clock.querySelector<HTMLInputElement>("[data-clock-date]");
+  if (!input) return;
+  input.value = root.dataset.viewDate ?? isoDate(window.mpAppearance.today());
+  try {
+    input.showPicker();
+  } catch {
+    input.focus();
+  }
+};
+
+document.addEventListener("change", event => {
+  const input = (event.target as HTMLElement | null)?.closest<HTMLInputElement>("[data-clock-date]");
+  if (!input || currentPref() !== "seasonal") return;
+  setViewDate(input.value || null);
+  window.mpAppearance.apply(document);
+  reflectControls();
+  tickClock();
+  maybeBirthdayConfetti({ preview: Boolean(root.dataset.viewDate) });
+});
 
 /* ---------- Delegated clicks (survive view-transition swaps) ---------- */
 
@@ -109,6 +152,12 @@ document.addEventListener("click", event => {
     return;
   }
 
+  const clock = target.closest<HTMLElement>(".menubar__clock");
+  if (clock) {
+    openDatePicker(clock);
+    return;
+  }
+
 
   // Hand the current look over to DaveOS so the jump feels like one desktop.
   const daveos = target.closest<HTMLAnchorElement>("a[data-daveos]");
@@ -127,11 +176,13 @@ const tickClock = () => {
   const clock = document.querySelector<HTMLElement>("[data-clock]");
   if (!clock) return;
   const now = new Date();
+  const [y, m, d] = (root.dataset.viewDate ?? "").split("-").map(Number);
+  const shown = y ? new Date(y, m - 1, d) : now;
   const day = new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
-  }).format(now);
+  }).format(shown);
   const time = new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
     minute: "2-digit",
@@ -181,7 +232,8 @@ const onPageLoad = () => {
     }
   });
 
-  maybeBirthdayConfetti();
+  // A previewed birthday must not use up the real yearly burst.
+  if (!root.dataset.viewDate) maybeBirthdayConfetti();
 };
 
 document.addEventListener("astro:page-load", onPageLoad);

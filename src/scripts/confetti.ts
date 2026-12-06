@@ -1,18 +1,27 @@
-/* One-off confetti burst on 28/04, once per year, never with reduced motion. */
+/* One-off confetti burst on 28/04, once per year, never with reduced motion.
+   A date picked from the menu bar clock replays it every time (preview). */
 const KEY = "mp.birthday";
 const COLORS = ["#fb923c", "#facc15", "#f472b6", "#60a5fa", "#4ade80", "#a78bfa"];
 
-export const maybeBirthdayConfetti = () => {
+export const maybeBirthdayConfetti = ({ preview = false } = {}) => {
   if (document.documentElement.dataset.birthday !== "true") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!preview && !markThisYear()) return;
+  burst();
+};
+
+const markThisYear = () => {
   const year = String(new Date().getFullYear());
   try {
-    if (localStorage.getItem(KEY) === year) return;
+    if (localStorage.getItem(KEY) === year) return false;
     localStorage.setItem(KEY, year);
+    return true;
   } catch {
-    return;
+    return false;
   }
+};
 
+const burst = () => {
   const layer = document.createElement("div");
   layer.className = "confetti";
   layer.setAttribute("aria-hidden", "true");
