@@ -193,10 +193,10 @@
   height: 48px;
   opacity: 1;
   background-image:
-    radial-gradient(circle 4px at 20px 18px, #ef4444, transparent 70%),
-    radial-gradient(circle 4px at 60px 28px, #fbbf24, transparent 70%),
-    radial-gradient(circle 4px at 100px 20px, #22c55e, transparent 70%),
-    radial-gradient(circle 4px at 140px 30px, #60a5fa, transparent 70%);
+    radial-gradient(circle 5.5px at 20px 18px, #ef4444, transparent 75%),
+    radial-gradient(circle 5.5px at 60px 28px, #fbbf24, transparent 75%),
+    radial-gradient(circle 5.5px at 100px 20px, #22c55e, transparent 75%),
+    radial-gradient(circle 5.5px at 140px 30px, #60a5fa, transparent 75%);
   background-size: 160px 48px;
   background-repeat: repeat-x;
   filter: drop-shadow(0 0 6px #fbbf24aa);
@@ -262,7 +262,8 @@
 
 /* ---------- Variants (hero logo, menu bar glyph) ----------
    Markup renders every variant; these rules hide all but the active one.
-   Priority: birthday → season → default. */
+   Priority: birthday → season → default. !important: components style their
+   own images (display: block etc.), and this toggle must always win. */
 html[data-season] .season-variant--default,
 html[data-birthday] .season-variant--default,
 html:not([data-birthday]) .season-variant--birthday,
@@ -272,7 +273,7 @@ html:not([data-season="summer"]) .season-variant--summer,
 html:not([data-season="autumn"]) .season-variant--autumn,
 html:not([data-season="xmas"]) .season-variant--xmas,
 html:not([data-season="winter"]) .season-variant--winter {
-  display: none;
+  display: none !important;
 }
 
 /* ---------- Birthday confetti (src/scripts/confetti.ts) ---------- */
