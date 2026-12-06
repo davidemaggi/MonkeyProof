@@ -87,5 +87,7 @@ jobs:
             ghcr.io/${{ steps.image.outputs.name }}:${{ steps.semantic.outputs.new_release_version }}
             ghcr.io/${{ steps.image.outputs.name }}:v${{ steps.semantic.outputs.new_release_version }}
             ghcr.io/${{ steps.image.outputs.name }}:latest
+          build-args: |
+            BUILD_DATE=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -3,9 +3,11 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { getPath } from "@/utils/getPath";
+import postFilter from "@/utils/postFilter";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft);
+  // Drafts and scheduled posts get no page (and so no sitemap or search entry) until they publish.
+  const posts = await getCollection("blog", postFilter);
   return posts.map(post => ({
     params: { slug: getPath(post.id, post.filePath, false) },
     props: { post },

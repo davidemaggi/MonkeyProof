@@ -7,7 +7,10 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+# Scheduled posts depend on the build date, not only on the sources: a new
+# BUILD_DATE skips the cached build layer (see publish-scheduled.yml).
+ARG BUILD_DATE=unset
+RUN echo "build date: $BUILD_DATE" && npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
 ENV TZ=Europe/Rome

@@ -1,0 +1,75 @@
+name: Publish Scheduled Posts
+
+# The site is static: a post with a future pubDatetime only appears after a
+# build that runs once its time has come. Every morning this checks whether a
+# post became due and, if so, rebuilds the image and moves the "latest" tag.
+# No version bump: semantic-release keeps owning the X.Y.Z tags.
+
+on:
+  schedule:
+    - cron: "5 6 * * *" # 06:05 UTC: schedule posts at 06:00Z (07:00 in Rome, winter)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if no post is due"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-scheduled
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Find posts that became due
+        id: due
+        run: node scripts/due-posts.mjs
+
+      - name: Compute image name and tags
+        if: steps.due.outputs.due == 'true' || inputs.force
+        id: image
+        run: |
+          echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "stamp=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.due.outputs.due == 'true' || inputs.force
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GHCR
+        if: steps.due.outputs.due == 'true' || inputs.force
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        if: steps.due.outputs.due == 'true' || inputs.force
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ steps.image.outputs.name }}:latest
+            ghcr.io/${{ steps.image.outputs.name }}:${{ steps.image.outputs.version }}-${{ steps.image.outputs.stamp }}
+          build-args: |
+            BUILD_DATE=${{ steps.image.outputs.stamp }}-${{ github.run_id }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
