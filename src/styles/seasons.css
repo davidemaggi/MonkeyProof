@@ -1,3 +1,261 @@
 /* Seasonal themes: palettes, decorations, variant visibility, confetti.
    Calendar and ids: src/seasons.ts. Loaded after global.css so seasonal
    accents win over the theme accents, like Dark Side does. */
+
+/* ---------- Palettes (take over the accent, like Dark Side) ---------- */
+[data-wallpaper="spring"] {
+  --wp-base: #07060b;
+  --wp-1: #ff7eb6;
+  --wp-2: #4ade80;
+  --wp-3: #c084fc;
+  --wp-4: #7dd3fc;
+  --wp-stars: 0.5;
+  --accent: #f472b6;
+  --accent-2: #a78bfa;
+  --accent-3: #4ade80;
+  --accent-text: #f9a8d4;
+  --link: #f9a8d4;
+}
+
+[data-wallpaper="summer"] {
+  --wp-base: #03080d;
+  --wp-1: #06b6d4;
+  --wp-2: #fb923c;
+  --wp-3: #f43f5e;
+  --wp-4: #facc15;
+  --wp-stars: 0.6;
+  --accent: #fb923c;
+  --accent-2: #22d3ee;
+  --accent-3: #f43f5e;
+  --accent-text: #fdba74;
+  --link: #67e8f9;
+}
+
+[data-wallpaper="autumn"] {
+  --wp-base: #0a0503;
+  --wp-1: #f59e0b;
+  --wp-2: #c2410c;
+  --wp-3: #881337;
+  --wp-4: #65a30d;
+  --wp-stars: 0.45;
+  --accent: #f59e0b;
+  --accent-2: #ea580c;
+  --accent-3: #84cc16;
+  --accent-text: #fcd34d;
+  --link: #fbbf24;
+}
+
+[data-wallpaper="xmas"] {
+  --wp-base: #020805;
+  --wp-1: #15803d;
+  --wp-2: #dc2626;
+  --wp-3: #fbbf24;
+  --wp-4: #e0f2fe;
+  --wp-stars: 0.8;
+  --accent: #ef4444;
+  --accent-2: #fbbf24;
+  --accent-3: #22c55e;
+  --accent-text: #fca5a5;
+  --link: #fde68a;
+}
+
+[data-wallpaper="winter"] {
+  --wp-base: #03060d;
+  --wp-1: #93c5fd;
+  --wp-2: #67e8f9;
+  --wp-3: #6366f1;
+  --wp-4: #cbd5e1;
+  --wp-stars: 1;
+  --accent: #60a5fa;
+  --accent-2: #67e8f9;
+  --accent-3: #a5b4fc;
+  --accent-text: #93c5fd;
+  --link: #a5f3fc;
+}
+
+/* Light theme: darker text accents for contrast on light glass. */
+[data-theme="light"][data-wallpaper="spring"] {
+  --accent-text: #be185d;
+  --link: #be185d;
+}
+
+[data-theme="light"][data-wallpaper="summer"] {
+  --accent-text: #c2410c;
+  --link: #0e7490;
+}
+
+[data-theme="light"][data-wallpaper="autumn"] {
+  --accent-text: #b45309;
+  --link: #a16207;
+}
+
+[data-theme="light"][data-wallpaper="xmas"] {
+  --accent-text: #b91c1c;
+  --link: #a16207;
+}
+
+[data-theme="light"][data-wallpaper="winter"] {
+  --accent-text: #1d4ed8;
+  --link: #0e7490;
+}
+
+/* ---------- Decorations (CSS only, decorative) ----------
+   Each layer is a tiled background moved by exactly one tile, so it loops
+   without a seam. */
+.wallpaper__season {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-season] .wallpaper__season {
+  display: block;
+}
+
+.wallpaper__season::before,
+.wallpaper__season::after {
+  content: "";
+  position: absolute;
+  inset: -400px 0 0;
+  background-size: 320px 400px;
+  animation: season-fall 26s linear infinite;
+  will-change: transform;
+}
+
+.wallpaper__season::after {
+  inset: -300px 0 0;
+  background-size: 240px 300px;
+  opacity: 0.6;
+  animation: season-fall-small 34s linear infinite;
+}
+
+/* Spring: petals */
+[data-season="spring"] .wallpaper__season::before,
+[data-season="spring"] .wallpaper__season::after {
+  background-image:
+    radial-gradient(ellipse 6px 3.5px at 40px 60px, #fbcfe8e6, transparent 70%),
+    radial-gradient(ellipse 5px 3px at 180px 140px, #f9a8d4d9, transparent 70%),
+    radial-gradient(ellipse 6px 3.5px at 260px 300px, #fce7f3e6, transparent 70%),
+    radial-gradient(ellipse 4px 2.5px at 110px 350px, #f472b6bf, transparent 70%);
+}
+
+/* Summer: fireflies rising and pulsing */
+[data-season="summer"] .wallpaper__season::before,
+[data-season="summer"] .wallpaper__season::after {
+  background-image:
+    radial-gradient(3px 3px at 60px 80px, #fde047, transparent 70%),
+    radial-gradient(2px 2px at 220px 190px, #fef08a, transparent 70%),
+    radial-gradient(3px 3px at 140px 330px, #facc15, transparent 70%);
+  filter: drop-shadow(0 0 4px #fde047);
+}
+
+[data-season="summer"] .wallpaper__season::before {
+  inset: 0 0 -400px;
+  animation:
+    season-rise 40s linear infinite,
+    season-pulse 3.2s ease-in-out infinite alternate;
+}
+
+[data-season="summer"] .wallpaper__season::after {
+  inset: 0 0 -300px;
+  animation:
+    season-rise-small 55s linear infinite,
+    season-pulse 2.4s ease-in-out infinite alternate;
+}
+
+/* Autumn: leaves */
+[data-season="autumn"] .wallpaper__season::before,
+[data-season="autumn"] .wallpaper__season::after {
+  background-image:
+    radial-gradient(ellipse 7px 4px at 50px 70px, #f59e0bd9, transparent 70%),
+    radial-gradient(ellipse 6px 3.5px at 200px 160px, #c2410cd9, transparent 70%),
+    radial-gradient(ellipse 7px 4px at 280px 320px, #b45309d9, transparent 70%),
+    radial-gradient(ellipse 5px 3px at 120px 360px, #a3e635b3, transparent 70%);
+}
+
+/* Winter and Christmas: snow */
+[data-season="winter"] .wallpaper__season::before,
+[data-season="winter"] .wallpaper__season::after,
+[data-season="xmas"] .wallpaper__season::before {
+  background-image:
+    radial-gradient(2.5px 2.5px at 30px 50px, #ffffffe6, transparent 70%),
+    radial-gradient(2px 2px at 150px 120px, #ffffffcc, transparent 70%),
+    radial-gradient(3px 3px at 250px 260px, #ffffffd9, transparent 70%),
+    radial-gradient(1.5px 1.5px at 90px 330px, #e0f2feb3, transparent 70%),
+    radial-gradient(2px 2px at 300px 380px, #ffffffbf, transparent 70%);
+}
+
+/* Christmas: a string of twinkling lights just below the menu bar */
+[data-season="xmas"] .wallpaper__season::after {
+  inset: var(--menubar-h, 32px) 0 auto;
+  height: 48px;
+  opacity: 1;
+  background-image:
+    radial-gradient(circle 4px at 20px 18px, #ef4444, transparent 70%),
+    radial-gradient(circle 4px at 60px 28px, #fbbf24, transparent 70%),
+    radial-gradient(circle 4px at 100px 20px, #22c55e, transparent 70%),
+    radial-gradient(circle 4px at 140px 30px, #60a5fa, transparent 70%);
+  background-size: 160px 48px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 6px #fbbf24aa);
+  animation: season-twinkle 1.8s steps(2, jump-none) infinite alternate;
+}
+
+/* Calm down while reading; off in Focus mode and for reduced motion. */
+[data-reading] .wallpaper__season {
+  opacity: 0.35;
+}
+
+[data-focus="true"] .wallpaper__season {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper__season {
+    display: none !important;
+  }
+}
+
+@keyframes season-fall {
+  to {
+    transform: translate3d(0, 400px, 0);
+  }
+}
+
+@keyframes season-fall-small {
+  to {
+    transform: translate3d(0, 300px, 0);
+  }
+}
+
+@keyframes season-rise {
+  to {
+    transform: translate3d(0, -400px, 0);
+  }
+}
+
+@keyframes season-rise-small {
+  to {
+    transform: translate3d(0, -300px, 0);
+  }
+}
+
+@keyframes season-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes season-twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
