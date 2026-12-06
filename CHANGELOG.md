@@ -1,3 +1,10 @@
+## [1.15.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.14.0...v1.15.0) (2026-12-06)
+
+### Features
+
+* **posts:** publish scheduled posts on their date ([f730f4e](https://github.com/davidemaggi/MonkeyProof/commit/f730f4ee31b668345a6d069d69875edb17ebc4e9))
+* **posts:** schedule nine posts for December and January ([22e9592](https://github.com/davidemaggi/MonkeyProof/commit/22e95920abfd9401be211f8ba7548eb6ff965389))
+
 ## [1.14.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.13.0...v1.14.0) (2026-12-06)
 
 ### Features
