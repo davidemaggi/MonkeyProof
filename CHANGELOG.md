@@ -1,3 +1,9 @@
+## [1.16.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.15.0...v1.16.0) (2026-12-06)
+
+### Features
+
+* **posts:** schedule Conrad post-quantum TLS post for December 7 ([089cd2e](https://github.com/davidemaggi/MonkeyProof/commit/089cd2e5b2305ba3abd6f46ce73bfa797a57790a))
+
 ## [1.15.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.14.0...v1.15.0) (2026-12-06)
 
 ### Features
