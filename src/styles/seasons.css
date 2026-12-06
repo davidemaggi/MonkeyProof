@@ -4,54 +4,54 @@
 
 /* ---------- Palettes (take over the accent, like Dark Side) ---------- */
 [data-wallpaper="spring"] {
-  --wp-base: #07060b;
+  --wp-base: #050810;
   --wp-1: #ff7eb6;
-  --wp-2: #4ade80;
-  --wp-3: #c084fc;
-  --wp-4: #7dd3fc;
+  --wp-2: #239ef0;
+  --wp-3: #85a304;
+  --wp-4: #fbcfe8;
   --wp-stars: 0.5;
   --accent: #f472b6;
-  --accent-2: #a78bfa;
-  --accent-3: #4ade80;
+  --accent-2: #38bdf8;
+  --accent-3: #84cc16;
   --accent-text: #f9a8d4;
-  --link: #f9a8d4;
+  --link: #7dd3fc;
 }
 
 [data-wallpaper="summer"] {
-  --wp-base: #03080d;
-  --wp-1: #06b6d4;
-  --wp-2: #fb923c;
-  --wp-3: #f43f5e;
-  --wp-4: #facc15;
+  --wp-base: #020a14;
+  --wp-1: #119ff2;
+  --wp-2: #f5a606;
+  --wp-3: #e3350e;
+  --wp-4: #075895;
   --wp-stars: 0.6;
   --accent: #fb923c;
-  --accent-2: #22d3ee;
-  --accent-3: #f43f5e;
+  --accent-2: #38bdf8;
+  --accent-3: #ef4444;
   --accent-text: #fdba74;
-  --link: #67e8f9;
+  --link: #7dd3fc;
 }
 
 [data-wallpaper="autumn"] {
   --wp-base: #0a0503;
-  --wp-1: #f59e0b;
-  --wp-2: #c2410c;
-  --wp-3: #881337;
-  --wp-4: #65a30d;
+  --wp-1: #fc9904;
+  --wp-2: #cd3a09;
+  --wp-3: #612213;
+  --wp-4: #0c6eb6;
   --wp-stars: 0.45;
   --accent: #f59e0b;
   --accent-2: #ea580c;
-  --accent-3: #84cc16;
+  --accent-3: #40adfa;
   --accent-text: #fcd34d;
   --link: #fbbf24;
 }
 
 [data-wallpaper="xmas"] {
-  --wp-base: #020805;
-  --wp-1: #15803d;
-  --wp-2: #dc2626;
-  --wp-3: #fbbf24;
-  --wp-4: #e0f2fe;
-  --wp-stars: 0.8;
+  --wp-base: #010612;
+  --wp-1: #dc0e07;
+  --wp-2: #fb9008;
+  --wp-3: #0a345d;
+  --wp-4: #15803d;
+  --wp-stars: 0.9;
   --accent: #ef4444;
   --accent-2: #fbbf24;
   --accent-3: #22c55e;
@@ -60,17 +60,17 @@
 }
 
 [data-wallpaper="winter"] {
-  --wp-base: #03060d;
-  --wp-1: #93c5fd;
-  --wp-2: #67e8f9;
-  --wp-3: #6366f1;
-  --wp-4: #cbd5e1;
+  --wp-base: #020a19;
+  --wp-1: #1678c0;
+  --wp-2: #96cdf3;
+  --wp-3: #0a345d;
+  --wp-4: #d2ccc3;
   --wp-stars: 1;
   --accent: #60a5fa;
-  --accent-2: #67e8f9;
-  --accent-3: #a5b4fc;
+  --accent-2: #96cdf3;
+  --accent-3: #fbbf24;
   --accent-text: #93c5fd;
-  --link: #a5f3fc;
+  --link: #bae6fd;
 }
 
 /* Light theme: darker text accents for contrast on light glass. */
