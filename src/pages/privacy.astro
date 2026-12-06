@@ -4,7 +4,7 @@ import Panel from "@/components/Panel.astro";
 import { SITE } from "@/config";
 
 const CONTACT = "monkeyproofdev@gmail.com";
-const UPDATED = new Date("2026-12-05");
+const UPDATED = new Date("2026-12-06");
 const updatedLabel = UPDATED.toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -99,6 +99,14 @@ const analyticsHost = analyticsOn ? new URL(SITE.analytics.scriptUrl).hostname :
           clear them at any time from your browser settings. When you jump to or from
           <a href={SITE.daveos.url}>{SITE.daveos.label}</a>, the theme and wallpaper travel along in the
           link (<code>?theme=&amp;wallpaper=</code>) so both sites look the same. That's all they do.
+        </p>
+
+        <h3>Offline reading</h3>
+        <p>
+          MonkeyProof can be installed as an app and works offline. To make that possible, a service
+          worker keeps a copy of the pages you read (up to the last 60) and the files they need in your
+          browser's cache storage. It's a plain copy of public pages: nothing about you is stored or
+          sent anywhere. Clearing the site data in your browser removes it.
         </p>
 
         <h3>Search</h3>

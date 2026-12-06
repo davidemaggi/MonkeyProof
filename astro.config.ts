@@ -22,7 +22,8 @@ export default defineConfig({
       extendMarkdownConfig: true,
     }),
     sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
+      filter: page =>
+        !page.endsWith("/offline/") && (SITE.showArchives || !page.endsWith("/archives")),
     }),
   ],
   markdown: {

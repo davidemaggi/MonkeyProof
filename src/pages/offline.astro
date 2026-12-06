@@ -1,0 +1,144 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Panel from "@/components/Panel.astro";
+import Icon from "@/components/Icon.astro";
+import Banana from "@/components/Banana.astro";
+import { SITE } from "@/config";
+---
+
+<Layout
+  title={`Offline | ${SITE.title}`}
+  description="No connection right now. Posts you have already read are still here."
+  noindex
+>
+  <Panel class="off-panel">
+    <div class="off">
+      <p class="off__mark banana-wiggle" aria-hidden="true"><Banana size={72} /></p>
+      <h1 class="page-heading">No signal in the jungle.</h1>
+      <p class="page-lede">
+        You are offline, and this page was not saved yet. Everything you have already read on
+        MonkeyProof stays available without a connection.
+      </p>
+
+      <section class="off__saved" data-offline-saved hidden aria-labelledby="off-saved-title">
+        <h2 class="off__label" id="off-saved-title">Saved on this device</h2>
+        <ul class="off__list" data-offline-list></ul>
+      </section>
+
+      <div class="off__actions">
+        <button type="button" class="action action--primary" data-offline-retry>
+          Try again <Icon name="arrow-right" />
+        </button>
+        <a class="action off__home" href="/">Home</a>
+      </div>
+    </div>
+  </Panel>
+</Layout>
+
+<script>
+  const SUFFIX = / \| MonkeyProof$/;
+
+  async function listSaved() {
+    const section = document.querySelector<HTMLElement>("[data-offline-saved]");
+    const list = document.querySelector<HTMLUListElement>("[data-offline-list]");
+    if (!section || !list || !("caches" in window)) return;
+
+    const cache = await caches.open("mp-pages");
+    const requests = (await cache.keys()).filter(req => {
+      const path = new URL(req.url).pathname;
+      return /^\/posts\/[^/]+\/$/.test(path);
+    });
+
+    const items = await Promise.all(
+      requests.reverse().map(async req => {
+        const res = await cache.match(req);
+        const html = res ? await res.text() : "";
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const title = (doc.title || new URL(req.url).pathname).replace(SUFFIX, "");
+        return { href: new URL(req.url).pathname, title };
+      })
+    );
+
+    list.replaceChildren(
+      ...items.map(({ href, title }) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = title;
+        li.append(a);
+        return li;
+      })
+    );
+    section.hidden = items.length === 0;
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    if (!document.querySelector("[data-offline-saved]")) return;
+    listSaved().catch(() => {});
+    document
+      .querySelector("[data-offline-retry]")
+      ?.addEventListener("click", () => location.reload());
+  });
+</script>
+
+<style>
+  .off-panel {
+    max-width: 720px;
+    margin: clamp(1rem, 8vh, 5rem) auto;
+  }
+
+  .off {
+    padding: clamp(2rem, 6vw, 3.5rem);
+  }
+
+  .off__mark {
+    margin: 0 0 1rem;
+  }
+
+  .off__saved {
+    margin-top: 1.75rem;
+  }
+
+  .off__label {
+    margin: 0 0 0.6rem;
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .off__list {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .off__list :global(a) {
+    display: block;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--window-text);
+    text-decoration: none;
+    transition: border-color 200ms ease;
+  }
+
+  .off__list :global(a:hover) {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .off__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+
+  .off__home {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--window-text);
+  }
+</style>

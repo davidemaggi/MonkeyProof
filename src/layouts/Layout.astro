@@ -20,6 +20,8 @@ type Props = {
   modDatetime?: Date | null;
   /** Calms the wallpaper for long-form reading. */
   reading?: boolean;
+  /** Keeps utility pages (e.g. the offline fallback) out of search engines. */
+  noindex?: boolean;
 };
 
 const {
@@ -32,6 +34,7 @@ const {
   pubDatetime,
   modDatetime,
   reading = false,
+  noindex = false,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.url);
@@ -89,6 +92,9 @@ const prefsBoot = {
     <link rel="icon" type="image/png" href="/favicon-64.png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={SITE.title} />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
@@ -100,6 +106,7 @@ const prefsBoot = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={author} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- Open Graph / Facebook -->
@@ -156,6 +163,20 @@ const prefsBoot = {
     }
 
     <ClientRouter />
+
+    {
+      /* Installable PWA + offline reading (see src/pages/sw.js.ts). Production only,
+         so the dev server never ends up behind a stale cache. */
+      import.meta.env.PROD && (
+        <script is:inline>
+          if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+              navigator.serviceWorker.register("/sw.js").catch(function () {});
+            });
+          }
+        </script>
+      )
+    }
 
     <!--
       Before first paint: apply theme, wallpaper and focus mode. Values handed
