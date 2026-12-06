@@ -3,10 +3,18 @@
  * control center, the menu bar clock, the cursor glow, and the DaveOS
  * hand-off.
  *
- * The initial attributes are set by the inline script in Layout.astro
+ * The initial attributes are set by src/scripts/appearance-boot.js (inlined in Layout.astro)
  * before first paint; this module only reacts to the user.
  */
-import { SITE, WALLPAPERS, type Theme, type Wallpaper } from "@/config";
+import { SITE, WALLPAPERS, type Theme, type Wallpaper, type WallpaperPref } from "@/config";
+import { SEASONS, type SeasonId } from "@/seasons";
+
+declare global {
+  interface Window {
+    /* Exposed by src/scripts/appearance-boot.js (inlined in Layout.astro). */
+    mpAppearance: { apply: (doc: Document) => void };
+  }
+}
 
 const root = document.documentElement;
 const STORAGE = {
@@ -26,6 +34,13 @@ const store = (key: string, value: string) => {
 export const currentTheme = () => (root.dataset.theme as Theme) ?? SITE.appearance.theme;
 export const currentWallpaper = () =>
   (root.dataset.wallpaper as Wallpaper) ?? SITE.appearance.wallpaper;
+/** What the visitor picked: a wallpaper, or "seasonal" (follows the calendar). */
+export const currentPref = () => (root.dataset.wallpaperPref as WallpaperPref) ?? "seasonal";
+/** Seasonal wallpapers exist only here: DaveOS gets the closest preset. */
+export const daveosWallpaper = () => {
+  const wallpaper = currentWallpaper();
+  return SEASONS[wallpaper as SeasonId]?.daveos ?? wallpaper;
+};
 
 const syncThemeColor = () => {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -34,14 +49,14 @@ const syncThemeColor = () => {
 
 const reflectControls = () => {
   const theme = currentTheme();
-  const wallpaper = currentWallpaper();
+  const pref = currentPref();
   const focus = root.dataset.focus === "true";
 
   document.querySelectorAll<HTMLButtonElement>("[data-set-theme]").forEach(btn => {
     btn.setAttribute("aria-pressed", String(btn.dataset.setTheme === theme));
   });
   document.querySelectorAll<HTMLButtonElement>("[data-set-wallpaper]").forEach(btn => {
-    btn.setAttribute("aria-pressed", String(btn.dataset.setWallpaper === wallpaper));
+    btn.setAttribute("aria-pressed", String(btn.dataset.setWallpaper === pref));
   });
   document.querySelectorAll<HTMLElement>("[data-focus-toggle]").forEach(btn => {
     btn.setAttribute("aria-pressed", String(focus));
@@ -55,10 +70,11 @@ export const setTheme = (theme: Theme) => {
   reflectControls();
 };
 
-export const setWallpaper = (wallpaper: Wallpaper) => {
-  if (!WALLPAPERS.includes(wallpaper)) return;
-  root.dataset.wallpaper = wallpaper;
-  store(STORAGE.wallpaper, wallpaper);
+export const setWallpaper = (pref: WallpaperPref) => {
+  if (pref !== "seasonal" && !WALLPAPERS.includes(pref)) return;
+  store(STORAGE.wallpaper, pref);
+  // Re-resolve through the boot script: season, birthday and favicon follow.
+  window.mpAppearance.apply(document);
   reflectControls();
 };
 
@@ -83,7 +99,7 @@ document.addEventListener("click", event => {
 
   const wallpaperBtn = target.closest<HTMLElement>("[data-set-wallpaper]");
   if (wallpaperBtn) {
-    setWallpaper(wallpaperBtn.dataset.setWallpaper as Wallpaper);
+    setWallpaper(wallpaperBtn.dataset.setWallpaper as WallpaperPref);
     return;
   }
 
@@ -98,7 +114,7 @@ document.addEventListener("click", event => {
   if (daveos) {
     const url = new URL(daveos.href);
     url.searchParams.set("theme", currentTheme());
-    url.searchParams.set("wallpaper", currentWallpaper());
+    url.searchParams.set("wallpaper", daveosWallpaper());
     daveos.href = url.toString();
   }
 });

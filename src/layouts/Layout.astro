@@ -7,7 +7,10 @@ import Wallpaper from "@/components/Wallpaper.astro";
 import MenuBar from "@/components/MenuBar.astro";
 import Footer from "@/components/Footer.astro";
 import Spotlight from "@/components/Spotlight.astro";
+import { SEASON_IDS, SEASON_RANGES, BIRTHDAY } from "@/seasons";
+import appearanceBootScript from "@/scripts/appearance-boot.js?raw";
 import "@/styles/global.css";
+import "@/styles/seasons.css";
 
 type Props = {
   title?: string;
@@ -69,11 +72,16 @@ function stringifyJsonLdSafe(value: unknown): string {
 const analytics = SITE.analytics;
 const analyticsOn = import.meta.env.PROD && analytics.enabled && Boolean(analytics.websiteId);
 
-const prefsBoot = {
+const appearanceBoot = {
   theme: SITE.appearance.theme,
   wallpaper: SITE.appearance.wallpaper,
   wallpapers: WALLPAPERS,
+  seasonIds: SEASON_IDS,
+  seasons: SEASON_RANGES,
+  birthday: BIRTHDAY,
+  dev: import.meta.env.DEV,
 };
+const appearanceBootCode = `globalThis.__mpBoot = ${JSON.stringify(appearanceBoot)};\n${appearanceBootScript}`;
 ---
 
 <!doctype html>
@@ -179,45 +187,10 @@ const prefsBoot = {
     }
 
     <!--
-      Before first paint: apply theme, wallpaper and focus mode. Values handed
-      over by DaveOS (?theme=&wallpaper=) win and are remembered.
+      Before first paint: theme, wallpaper (incl. seasonal), focus mode,
+      birthday and favicon. See src/scripts/appearance-boot.js.
     -->
-    <script is:inline define:vars={{ prefsBoot }}>
-      (function () {
-        const read = function (key) {
-          try { return localStorage.getItem(key); } catch { return null; }
-        };
-        const write = function (key, value) {
-          try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
-        };
-
-        const params = new URLSearchParams(location.search);
-        let handed = false;
-        const theme = params.get("theme");
-        if (theme === "dark" || theme === "light") { write("mp.theme", theme); handed = true; }
-        const wallpaper = params.get("wallpaper");
-        if (wallpaper && prefsBoot.wallpapers.indexOf(wallpaper) !== -1) { write("mp.wallpaper", wallpaper); handed = true; }
-        if (handed) {
-          params.delete("theme");
-          params.delete("wallpaper");
-          const query = params.toString();
-          history.replaceState(history.state, "", location.pathname + (query ? "?" + query : "") + location.hash);
-        }
-
-        function apply(doc) {
-          const el = doc.documentElement;
-          const t = read("mp.theme") || read("theme");
-          el.dataset.theme = t === "light" || t === "dark" ? t : prefsBoot.theme;
-          const w = read("mp.wallpaper");
-          el.dataset.wallpaper = w && prefsBoot.wallpapers.indexOf(w) !== -1 ? w : prefsBoot.wallpaper;
-          el.dataset.focus = read("mp.focus") === "true" ? "true" : "false";
-        }
-
-        apply(document);
-        // Apply to the incoming page before it is swapped in, so there is no flash.
-        document.addEventListener("astro:before-swap", function (event) { apply(event.newDocument); });
-      })();
-    </script>
+    <script is:inline set:html={appearanceBootCode} />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>

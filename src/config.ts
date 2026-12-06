@@ -1,4 +1,6 @@
-export const WALLPAPERS = [
+import { SEASON_IDS } from "@/seasons";
+
+export const BASE_WALLPAPERS = [
   "aurora",
   "darkside",
   "graphite",
@@ -8,7 +10,13 @@ export const WALLPAPERS = [
   "pearl",
 ] as const;
 
+/** Base presets (shared with DaveOS) plus the seasonal wallpapers (blog only). */
+export const WALLPAPERS = [...BASE_WALLPAPERS, ...SEASON_IDS] as const;
+
+export type BaseWallpaper = (typeof BASE_WALLPAPERS)[number];
 export type Wallpaper = (typeof WALLPAPERS)[number];
+/** What the visitor chose: a wallpaper, or "seasonal" to follow the calendar. */
+export type WallpaperPref = Wallpaper | "seasonal";
 export type Theme = "dark" | "light";
 
 export const SITE = {

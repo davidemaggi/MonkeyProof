@@ -1,0 +1,3 @@
+/* Seasonal themes: palettes, decorations, variant visibility, confetti.
+   Calendar and ids: src/seasons.ts. Loaded after global.css so seasonal
+   accents win over the theme accents, like Dark Side does. */

@@ -5,13 +5,16 @@
  * The banana bomb lives in its own module and is only fetched when someone
  * actually types `go-bananas`.
  */
-import { SITE, WALLPAPERS, type Theme, type Wallpaper } from "@/config";
+import { SITE, WALLPAPERS, type Theme, type WallpaperPref } from "@/config";
 import {
   currentTheme,
   currentWallpaper,
+  daveosWallpaper,
   setTheme,
   setWallpaper,
 } from "@/scripts/desktop";
+
+const WALLPAPER_CHOICES: readonly WallpaperPref[] = [...WALLPAPERS, "seasonal"];
 
 type Post = { title: string; href: string };
 type Line = string | Node;
@@ -29,7 +32,7 @@ const HELP: [string, string][] = [
   ["ls", "latest posts"],
   ["whoami", "existential questions"],
   ["theme", "dark | light"],
-  ["wallpaper", `${WALLPAPERS.length} flavours, try: ember`],
+  ["wallpaper", `${WALLPAPER_CHOICES.length} flavours, try: ember`],
   ["daveos", "jump to the desktop next door"],
   ["clear", "tidy up"],
   ["exit", "pretend this never happened"],
@@ -157,21 +160,21 @@ const init = () => {
         if (!arg)
           return print(
             "",
-            `now: ${currentWallpaper()}. options: ${WALLPAPERS.join(", ")}`,
+            `now: ${currentWallpaper()}. options: ${WALLPAPER_CHOICES.join(", ")}`,
           );
-        if (!WALLPAPERS.includes(arg as Wallpaper))
+        if (!WALLPAPER_CHOICES.includes(arg as WallpaperPref))
           return print(
             "term-err",
-            `wallpaper: no "${arg}" in the drawer. try ${WALLPAPERS.join(", ")}`,
+            `wallpaper: no "${arg}" in the drawer. try ${WALLPAPER_CHOICES.join(", ")}`,
           );
-        setWallpaper(arg as Wallpaper);
+        setWallpaper(arg as WallpaperPref);
         return print("term-ok", `wallpaper -> ${arg}`);
       }
       case "daveos": {
         print("", "booting DaveOS...");
         const url = new URL(SITE.daveos.url);
         url.searchParams.set("theme", currentTheme());
-        url.searchParams.set("wallpaper", currentWallpaper());
+        url.searchParams.set("wallpaper", daveosWallpaper());
         window.setTimeout(() => window.location.assign(url), 450);
         return;
       }
