@@ -1,3 +1,9 @@
+## [1.14.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.13.0...v1.14.0) (2026-12-06)
+
+### Features
+
+* **seasons:** offer a single seasonal theme instead of one swatch per season ([ed436a7](https://github.com/davidemaggi/MonkeyProof/commit/ed436a716b86b0b3377863a5a268279339f286c0))
+
 ## [1.13.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.12.0...v1.13.0) (2026-12-06)
 
 ### Features
