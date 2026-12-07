@@ -28,9 +28,9 @@ Now picture the 2026 version. The author describes a feature to an agent, the ag
 
 Who has read this code more carefully so far? Nobody. The reviewer is about to be the first.
 
-<!-- TODO anecdote (Davide): the first time you noticed in a review that the author couldn't explain their own PR because the agent wrote it. What was the change, what question did you ask, what was the answer? Keep it anonymous. -->
+I've lost count of how many times I've seen this. A recent one: a PR that added a new validation. Fair enough, so I asked the obvious question: why do we need it? The author had no idea. Then I asked how it was implemented, and they had no idea about that either. The validation was in the PR because the agent put it there, and it travelled all the way to my screen without a single human asking why.
 
-That's the shift, and it isn't about whether AI code is good or bad. Sometimes it's very good. The problem is the missing step: the moment where a human built a model of the change in their head. Review used to be the check on that model. When the model was never built, review has to build it from scratch, and it was never designed for that.
+Whether AI code is any good is a separate argument (sometimes it's very good). The problem is the missing step: the moment where a human built a model of the change in their head. Review used to be the check on that model. When the model was never built, review has to build it from scratch, and it was never designed for that.
 
 ---
 
@@ -44,7 +44,7 @@ In practice, rule zero turns into one question I ask a lot in reviews:
 
 > "Walk me through why it does it this way."
 
-If the answer is "that's what Claude came up with", the PR goes back. Not as a punishment. The author just hasn't finished their part of the job yet.
+If the answer is "that's what Claude came up with", the PR goes back. Nobody's in trouble: the author just hasn't finished their part of the job yet.
 
 ---
 
@@ -52,7 +52,7 @@ If the answer is "that's what Claude came up with", the PR goes back. Not as a p
 
 Small PRs were always good advice that everybody ignored. With agents, ignoring it gets expensive.
 
-The numbers on review effectiveness are old but still the best we have. A [SmartBear study of a Cisco programming team](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/) found that reviewers should look at no more than 200 to 400 lines at a time, that defect detection drops significantly above about 500 lines per hour, and that sessions longer than 60 minutes stop paying off. In that range, a review should find most of the defects. Above it, the reviewer's brain quietly switches from "reading" to "scrolling".
+The numbers on review effectiveness are old but still the best we have. A [SmartBear study of a Cisco programming team](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/) found that reviewers should look at no more than 200 to 400 lines at a time, that defect detection drops significantly above about 500 lines per hour, and that sessions longer than 60 minutes stop paying off. In that range, a review should find most of the defects. Above it, the reviewer's brain switches from "reading" to "scrolling".
 
 An agent doesn't get tired at line 400. It will happily produce 2,000 lines of plausible code in one go. So the limit that used to come naturally from human typing speed is gone, and you have to put it back on purpose:
 
@@ -79,7 +79,7 @@ A few things I look for:
 
 A cheap trick that works: when a PR has generated tests, break the production code on purpose (flip a condition, return early) and see whether anything goes red. If nothing does, the tests were an alibi.
 
-<!-- TODO verify/anecdote (Davide): do you use mutation testing (e.g. Stryker.NET) on your team, or is the "break it on purpose" trick done by hand? A sentence on what you actually do would make this section stronger. -->
+Confession: on my team this is still done by hand. There's a tool that does it properly, called mutation testing: something like [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) makes small changes to your code (the "mutants") and reports every one your tests fail to catch. I'm evaluating it. Until then, my fingers flip the conditions.
 
 ---
 
@@ -105,7 +105,7 @@ So I ask for the intent up front, in the PR description:
 
 "In your own words" is the important part. An agent-written PR description is fluent, confident, and often describes what the agent *intended* to do rather than what it did. If the author can't write two honest sentences about the problem, the review hasn't started yet.
 
-The "AI assistance" field isn't there to shame anyone. It tells the reviewer where to look harder. A hand-written change from someone who has lived in that module for three years and an agent-written change in the same module deserve different kinds of attention. Pretending they're the same helps nobody.
+The "AI assistance" field tells the reviewer where to look harder, and nobody gets shamed for ticking "most". A hand-written change from someone who has lived in that module for three years and an agent-written change in the same module deserve different kinds of attention. Pretending they're the same helps nobody.
 
 With the intent written down, the review conversation can move up a level. Instead of ten comments about naming, the useful questions become: is this the right place for this logic? Did we just add a second way of doing something we already do? Will this survive the next requirement? That's architecture work, and it's the part an agent is worst at, because it sees the files you gave it, not the system.
 
@@ -117,12 +117,12 @@ This is the part I worry about most, wearing my manager hat.
 
 Juniors used to learn by writing bad code and having it reviewed. The struggle was the lesson: you fought with the ORM for a day, then a senior showed you the right way in five minutes, and you never forgot it. If the agent writes the code, the junior skips the struggle, and the review comments land on code they didn't write and don't fully understand. Feedback on someone else's work doesn't stick.
 
-<!-- TODO anecdote (Davide): something you've seen or changed with juniors on your team. A rule you introduced, a conversation, a mistake that taught you something. Keep it anonymous. -->
+What still surprises me, in 2026, is how much shame there is around using AI. I've seen juniors use it, not admit it, and then defend what it wrote (or what it "found") tooth and nail, almost always without knowing what it did or how. Hiding the tool makes things worse: you can't ask the right questions about code whose origin is a secret. So my rule is simple. Before you show me a piece of code, you explain what was done and why.
 
 What I think works (opinion, still experimenting):
 
-- **Make juniors explain, not just submit.** The "walk me through it" question is twice as important for them. Sometimes I do it live, screen shared, five minutes. It's the fastest way to find out whether the knowledge is in their head or only in the repo.
-- **Agent off for the fundamentals.** For the first months on a codebase, some tasks get done by hand on purpose. Not as a moral position: you can't review what an agent wrote if you've never written it yourself.
+- **Make juniors explain, not just submit.** That's the rule above, and the "walk me through it" question is twice as important for them. Sometimes I do it live, screen shared, five minutes. It's the fastest way to find out whether the knowledge is in their head or only in the repo.
+- **Agent off for the fundamentals.** For the first months on a codebase, some tasks get done by hand on purpose. The reason is practical: you can't review what an agent wrote if you've never written it yourself.
 - **Turn it around: juniors review agent code.** Reviewing a generated PR critically, with a senior checking the review, is a great exercise. It trains exactly the skill the job now needs.
 - **Budget the time.** If AI made writing code faster and you didn't give any of that time back to review and mentoring, you've just moved the bottleneck and called it productivity.
 
@@ -140,9 +140,9 @@ What I think works (opinion, still experimenting):
 
 ## Conclusion
 
-Agents changed who writes the code much faster than we changed how we check it. Most teams I talk to still run the 2019 review process on 2026 pull requests: same template, same expectations, ten times the volume. Something has to give, and right now what's giving is the review itself, quietly, one "LGTM" at a time.
+Agents changed who writes the code much faster than we changed how we check it. Most teams I talk to still run the 2019 review process on 2026 pull requests: same template, same expectations, ten times the volume. Something has to give, and right now what's giving is the review itself, one "LGTM" at a time.
 
-The fix isn't banning the tools or reviewing harder in the same way. It's putting the human understanding back in the loop on purpose: smaller changes, owned by someone who can explain them, reviewed by someone with the time to actually read.
+Banning the tools won't fix it, and neither will reviewing harder in the same way. What I'd do is put the human understanding back in the loop on purpose: smaller changes, owned by someone who can explain them, reviewed by someone with the time to actually read.
 
 Open question I haven't solved: if the reviewer is now the first real reader, should review count as part of writing the code? Because in terms of effort, it already does.
 
@@ -153,6 +153,7 @@ Open question I haven't solved: if the reviewer is now the first real reader, sh
 - [Best Practices for Code Review](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/), SmartBear, with the Cisco study numbers
 - [Announcing the 2024 DORA report](https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report), Google Cloud
 - [Google Engineering Practices: Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html)
+- [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/), mutation testing for .NET
 - [Guilty Until Proven Human](/posts/guilty-until-proven-human/), on keeping provenance for AI-assisted changes
 
 ## Practical Next Steps
