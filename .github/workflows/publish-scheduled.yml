@@ -7,7 +7,7 @@ name: Publish Scheduled Posts
 
 on:
   schedule:
-    - cron: "5 6 * * *" # 06:05 UTC: schedule posts at 06:00Z (07:00 in Rome, winter)
+    - cron: "23 6 * * *" # 06:23 UTC fallback; n8n dispatches this at 07:05 Rome (GitHub cron is best effort)
   workflow_dispatch:
     inputs:
       force:
