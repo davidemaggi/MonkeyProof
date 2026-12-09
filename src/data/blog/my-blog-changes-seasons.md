@@ -24,7 +24,7 @@ MonkeyProof now dresses up for the season: spring, summer, autumn, Christmas, wi
 
 Fair question. The honest answer: the blog shares its look with [davidemaggi.dev](https://davidemaggi.dev), my desktop-in-the-browser, and once you have wallpapers, a menu bar and a clock, it feels wrong that it's always the same day. Also I had a monkey logo, and a monkey logo with a Santa hat is objectively better than a monkey logo without one. Science.
 
-<!-- TODO anecdote (Davide): the real trigger, if there was one. Who made the seasonal art, how long it took, any embarrassing first version. -->
+The less scientific answer: I like easter eggs. The kind of thing nobody asked for, most people never find, and the few who do get a small "wait, what?" moment. The home page already has one (that `~/go-bananas $` prompt is not a decoration, click it and type `help`). Seasons felt like the natural next one: a site that quietly notices it's December is an easter egg that finds *you*.
 
 <figure>
   <img
@@ -152,13 +152,13 @@ function periodKey(date) {
 
 And because `resolve` is a pure function with no DOM, it's easy to test. The tests load the script into a `node:vm` context and hammer every boundary (March 19th vs 20th, December 31st vs January 1st, January 6th vs 7th, the birthday). Running them is `npm test`, no browser, no Playwright. It's twelve tests for a theme switcher, which is either diligence or a cry for help.
 
-There's also an easter egg somewhere in the menu bar. I'm not telling you where.
+And yes, the seasons have their own easter egg. Hard-coded test dates are fine for `npm test`, but I wanted to see Christmas in July without opening the dev tools. So the clock in the menu bar isn't only a clock: while you're following the seasons, click it and a calendar opens. Pick any day and the site dresses up for that date, for this tab only. Try April 28th. You're welcome.
 
 ---
 
 ## The Part JavaScript Can't Do: Social Cards
 
-Everything so far happens in the browser. Then I shared a post on LinkedIn in December and the preview image was... the regular one. Of course: crawlers that build link previews fetch your HTML and your `og:image`, and they don't run your JavaScript. The seasonal theme simply doesn't exist for them.
+Everything so far happens in the browser, which is great right up until someone shares a link. Picture the Christmas theme in all its glory, and the LinkedIn preview showing... the regular image. Because crawlers that build link previews fetch your HTML and your `og:image`, and they don't run your JavaScript. The seasonal theme simply doesn't exist for them.
 
 Posts with their own image are fine. The problem is the default Open Graph image used by the home page and the other pages. I wanted it seasonal too, without rebuilding the site on every season change.
 
@@ -207,8 +207,6 @@ A few things I learned the hard way:
 - **Regex ranges for dates are ugly.** `"~^09-(2[3-9]|30)$"` means "September 23rd to 30th". It works, it's fast, and I'll never pretend it's readable. The comment pointing back to `seasons.ts` is mandatory, because these two must agree and nothing checks that automatically.
 - **Order matters in a `map` with regexes.** nginx checks exact strings first, then regexes in order. That's why `"04-28"` (exact) beats the spring regex for the birthday.
 - **Crawlers cache aggressively.** `no-cache` helps for fresh fetches, but platforms keep their own copy of your preview for a while. The seasonal image shows up for new shares, not retroactively on old ones.
-
-<!-- TODO verify (Davide): did you actually see the LinkedIn preview issue, or is this the reasoning that led to the nginx map? Adjust the "Then I shared a post" sentence to what really happened. -->
 
 ---
 

@@ -39,7 +39,7 @@ public async Task<Guid> HandleAsync(PlaceOrder command, CancellationToken ct)
 
 It passes every test. It works in production for weeks. Then one day the broker has a hiccup for thirty seconds, and a handful of orders exist in the database but never reach the warehouse, billing, or the email service. Nobody notices until a customer asks where their package is.
 
-<!-- TODO anecdote (Davide): a real (anonymized) case of lost messages between DB and broker, or the moment you first understood the dual-write problem. -->
+The version that taught me this one: the broker's TLS certificate was rotated by an automated job at night, which dropped every connection for about forty seconds. The publisher had a retry policy, three attempts in under a second, carefully tuned to give up long before the broker came back. The final exception was logged as a warning (a *warning*), the request returned 200, and the order sat in the database, perfectly valid and completely invisible. We found eleven of them a week later, all within the same forty seconds, when a customer called to ask whether we'd shipped by pigeon. The fix that week was a script comparing orders and shipments. The fix after that was this pattern.
 
 Swap the two lines and you get the opposite bug: the message goes out, the `SaveChanges` fails on a constraint, and the warehouse is now preparing a package for an order that was never saved. The ghost order. My favourite kind of incident, because everyone gets to be confused at once.
 
@@ -189,7 +189,7 @@ public sealed class OutboxPublisher(
 
 The `break` on failure is a choice. It keeps messages in order (a later "OrderCancelled" never overtakes the "OrderPlaced" it refers to), at the price of one poison message blocking the queue. If your messages don't depend on each other, skip the failed one and move on, and add a dead-letter state after N attempts. Pick one on purpose; the default you get by not thinking about it is usually the wrong one.
 
-<!-- TODO verify: run this snippet against a real PostgreSQL + Npgsql + EF Core setup before publishing (FromSql with FOR UPDATE SKIP LOCKED inside an explicit transaction). On SQL Server the equivalent hint is WITH (UPDLOCK, READPAST, ROWLOCK). -->
+On SQL Server there's no `SKIP LOCKED`; the equivalent is `SELECT TOP (@n) ... WITH (UPDLOCK, READPAST, ROWLOCK)`, same idea with more capital letters.
 
 ### Housekeeping
 
@@ -211,9 +211,13 @@ My rule of thumb (opinion): start with polling. Move to CDC when you have a conc
 
 ## Or Let a Library Do It
 
-MassTransit, NServiceBus, and Wolverine all ship a transactional outbox that integrates with EF Core. If you're already on one of them, use it: it handles the details above (locking, retries, cleanup) and the inbox side for consumers too. Writing it by hand once is still the best way to understand what the library is doing for you, and what it can't do.
+MassTransit, NServiceBus, and Wolverine all ship a transactional outbox. If you're already on one of them, use it: it handles the details above (locking, retries, cleanup) and the inbox side for consumers too.
 
-<!-- TODO verify: current names and EF Core integration of the outbox in MassTransit (Bus Outbox / Transactional Outbox), NServiceBus (Outbox) and Wolverine (durable outbox), with doc links. Note the MassTransit commercial license if relevant. -->
+- **MassTransit** splits it in two. The [Bus Outbox](https://masstransit.massient.com/documentation/patterns/transactional-outbox) covers messages published from a controller or any scoped service, the Consumer Outbox covers messages published by consumers. With EF Core: `AddEntityFrameworkOutbox<TDbContext>()` with `UseBusOutbox()`, plus `AddInboxStateEntity()`, `AddOutboxMessageEntity()` and `AddOutboxStateEntity()` in your `OnModelCreating`. Remember that v9 needs a commercial license; v8 is still Apache 2.0.
+- **NServiceBus** calls it simply the [Outbox](https://docs.particular.net/nservicebus/outbox/) (`endpointConfiguration.EnableOutbox()`). It runs on the NServiceBus persistences (SQL, NHibernate, RavenDB, Cosmos DB and others) rather than on your EF Core `DbContext` directly.
+- **Wolverine** has a [durable outbox](https://wolverinefx.net/guide/durability/) (`opts.Policies.UseDurableOutboxOnAllSendingEndpoints()`) and an [EF Core integration](https://wolverinefx.net/guide/durability/efcore/) via `UseEntityFrameworkCoreTransactions()` and `AddDbContextWithWolverineIntegration<T>()`.
+
+Writing it by hand once is still the best way to understand what the library is doing for you, and what it can't do.
 
 ---
 

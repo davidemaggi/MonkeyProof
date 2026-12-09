@@ -26,7 +26,9 @@ You join a new team. On day one, someone shares The Diagram: a beautiful thing w
 
 On day four you find a service calling the database of another service directly. It's not on the diagram. On day six you find a queue that, according to the diagram, doesn't exist, but that processes a few hundred thousand messages a day. On day ten someone says "oh, that diagram is from before the migration".
 
-<!-- TODO anecdote (Davide): your favourite "the diagram was lying" moment. A box that didn't exist, an arrow pointing the wrong way, a diagram older than half the team. Keep it anonymous. -->
+My personal opinion: a diagram starts lying the moment you hit Save. If you wanted it to stay true, you'd have to change it more often than your underwear, and let's be honest, nobody updates diagrams that often. (I hope the underwear is doing better.)
+
+But my favourite liar is a different breed: the diagram that never saw the light of day as it was drawn. The target architecture. Approved in a meeting, admired by everyone, printed in the design document, and then the project happens: a deadline moves one box inside another, a vendor limitation adds a queue nobody wanted, a "temporary" shortcut becomes load-bearing. Two years later the diagram is still in the wiki, describing with great confidence a system that has never existed. Fiction from day one, with very good formatting.
 
 The diagram wasn't wrong when it was drawn. It just never heard about anything that happened after. That's the default fate of every diagram that lives outside the code: draw.io file in a wiki, Visio in a SharePoint folder, slide 7 of a deck from a kickoff meeting in 2022.
 
@@ -109,9 +111,7 @@ workspace "Shop" {
 
 Note the difference from a drawing: the `api -> db` relationship exists once in the model and shows up in every view that includes both. Change it once, every diagram updates.
 
-If Structurizr feels like too much, Mermaid is the low-ceremony option. GitHub, GitLab, Azure DevOps and most documentation tools render it inline in Markdown, so a `mermaid` code block in a README is a diagram with zero tooling. It has no shared model between views, but for a context diagram and a container diagram that's often fine.
-
-<!-- TODO verify: check that Mermaid's C4 diagram support is still marked experimental, and whether Azure DevOps wikis render Mermaid in your setup, before publishing. -->
+If Structurizr feels like too much, Mermaid is the low-ceremony option. GitHub, GitLab, Azure DevOps and most documentation tools render it inline in Markdown, so a `mermaid` code block in a README is a diagram with zero tooling. It has no shared model between views, but for a context diagram and a container diagram that's often fine. Mermaid even has a dedicated [C4 diagram type](https://mermaid.js.org/syntax/c4.html). Check your renderer before betting on it, though: Azure DevOps [supports a subset of Mermaid](https://learn.microsoft.com/azure/devops/project/wiki/markdown-guidance?view=azure-devops#work-with-mermaid-diagrams), C4 isn't on the list, and it still wants `graph` instead of `flowchart`. A plain `graph LR` with boxes and labelled arrows gets you a perfectly honest container diagram there.
 
 Diagrams as code fix distance and review. They don't fix the last problem: nothing checks that the diagram matches the code. A beautifully versioned lie is still a lie.
 
@@ -161,7 +161,7 @@ public class ArchitectureTests
 }
 ```
 
-<!-- TODO verify: compile against the current NetArchTest.Rules version (method names like ResideInNamespaceStartingWith and FailingTypeNames). ArchUnitNET is the alternative with a richer API; mention it with a link. -->
+If you outgrow NetArchTest, [ArchUnitNET](https://github.com/TNG/ArchUnitNET) is the .NET port of Java's ArchUnit, with a richer API for layers and slices.
 
 Now the diagram's arrows have teeth. Someone adds a `using Microsoft.EntityFrameworkCore;` to an entity "just for this one attribute", and CI goes red with the type name in the message. The conversation happens in the pull request, when it's cheap, not eighteen months later during the "why is our domain impossible to test" retrospective.
 

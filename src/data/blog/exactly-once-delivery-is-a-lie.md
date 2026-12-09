@@ -25,7 +25,7 @@ Every message broker gives you one of two deals: at-most-once (you might lose me
 
 Every team building with messages goes through the same arc. Week one: the queue works, everything is fast, we should have done this years ago. Month three: a customer gets two confirmation emails. Then an invoice is created twice. Then someone's loyalty points double, and that customer, curiously, doesn't complain.
 
-<!-- TODO anecdote (Davide): your version of the first duplicate-message incident. What got duplicated, how you found out, how long it took to figure out it wasn't "a bug in the broker". Keep it anonymous. -->
+My favourite version involved a welcome email. New user signs up, a `UserRegistered` message goes on Azure Service Bus, a consumer builds a nice HTML email with a personalised PDF guide attached and sends it. Most days the PDF took a few seconds. On busy days it took more than a minute, which happened to be the queue's lock duration. The lock expired, the broker assumed the consumer was dead, and handed the message to another instance. Which also generated the PDF. Slowly. Some users got the same welcome email three times, and one of them replied: "Thanks, I've never felt so welcome." We spent two days collecting evidence that Service Bus was broken, and five minutes reading the documentation of the lock duration.
 
 The first reaction is always the same: "the broker is broken, it delivered the message twice". It isn't broken. It's doing exactly what it promised, and the promise was always "at least once".
 
@@ -163,9 +163,13 @@ The transaction trick works because the business data and the processed IDs live
 
 ## What About MassTransit, NServiceBus, Wolverine?
 
-The big .NET messaging libraries ship this pattern so you don't have to hand-roll it: MassTransit and NServiceBus have an inbox/outbox with deduplication, Wolverine has a durable inbox. If you already use one of them, turn that feature on before writing your own table. Read the docs for what exactly is covered, because "inbox" means slightly different things in each.
+The big .NET messaging libraries ship this pattern so you don't have to hand-roll it. If you already use one of them, turn the feature on before writing your own table:
 
-<!-- TODO verify: check the current names/configuration of the inbox/outbox features in MassTransit, NServiceBus and Wolverine before publishing, and add doc links. Also mention MassTransit's licensing change if the .NET licensing post (scheduled 2027-01-05) is already out. -->
+- **MassTransit** has the [Consumer Outbox](https://masstransit.massient.com/documentation/patterns/transactional-outbox), an inbox that locks each message by its `MessageId` plus an outbox that holds outgoing messages until the consumer succeeds. With EF Core it's `AddEntityFrameworkOutbox<TDbContext>()` and `UseEntityFrameworkOutbox<TDbContext>(context)` on the endpoint. Heads-up: v9 is commercial, v8 stays on Apache 2.0.
+- **NServiceBus** has the [Outbox](https://docs.particular.net/nservicebus/outbox/): `endpointConfiguration.EnableOutbox()`, deduplication by message ID, outgoing messages stored in the same transaction as your business data and dispatched after the commit.
+- **Wolverine** has a [durable inbox](https://wolverinefx.net/guide/durability/): `UseDurableInbox()` per listener or `opts.Policies.UseDurableInboxOnAllListeners()`, keyed by the envelope's message ID (or ID plus destination, if one message fans out to several handlers).
+
+Read the docs for what exactly is covered, because "inbox" means slightly different things in each. MassTransit, for example, treats an explicit redelivery as a new attempt with a new `MessageId`, so it won't be deduplicated against the original.
 
 The hand-rolled version above is still worth understanding. When a library's inbox misbehaves at 2 AM, you want to know what it's supposed to be doing.
 

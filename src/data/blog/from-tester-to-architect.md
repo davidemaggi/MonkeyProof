@@ -24,9 +24,9 @@ In 2015 I joined SpecTec as a software tester, then led test automation, then ra
 
 On my [About page](/about/) there's a treasure map of my career, and at the "Tester" stop there's a monkey hitting a computer with a mallet. It's a joke, but it's also a pretty accurate job description. A tester's job is to make software fail on purpose, as early as possible, and in front of the right people.
 
-<!-- TODO anecdote (Davide): why you joined SpecTec as a tester after eight years of freelancing. Was it a deliberate choice or a door that happened to be open? What did you think the job would be, and what was it really? -->
+Why would a developer move to QA on purpose? Because programming has always been both my job and my hobby, and freelancing turns that into a trap. If you have time to code, you have time to work. Every evening on a side project felt like an evening stolen from a customer, so the hobby slowly turned into overtime with better music. After eight years of that, I was cooked. QA looked like a way to stay in software and give my evenings back to the hobby. I expected an easier job. I got a different one.
 
-I came from eight years of freelancing, building apps for customers. I thought I knew how software breaks. I knew how *my* software broke, in front of *my* customers. Testing someone else's product, full time, every release, was different. You stop seeing features and start seeing seams.
+I thought I knew how software breaks. I knew how *my* software broke, in front of *my* customers. Testing someone else's product, full time, every release, was different. You stop seeing features and start seeing seams.
 
 ---
 
@@ -41,7 +41,7 @@ When I review an architecture now, the first questions are still tester question
 - What happens when two users do this at the same time?
 - What does the user see when it fails, and what does the person on call see?
 
-<!-- TODO anecdote (Davide): a bug you found as a tester that taught you something about design. The kind where the root cause wasn't a line of code but a decision made months earlier. -->
+The one I remember best looked tiny: a report that, for some users, showed yesterday's activity as today's. The developers fixed it, it came back. Fixed again, back again, in a slightly different screen. The real cause wasn't in any of those screens. Months earlier, someone had decided to store dates as local time, because "all our users are in the same time zone". They weren't anymore. Every fix was a patch on top of that decision, and the bug kept finding new places to live. That's when I learned that a root cause can be an assumption, and you can't unit-test an assumption nobody wrote down.
 
 If a design document has a happy-path diagram and no section on failure, it's half a design. Failure modes are requirements. They just don't come from the business, so nobody writes them down unless someone insists. As an architect, I insist. I learned that from being the person who found out about them last.
 
@@ -58,7 +58,7 @@ The parts that were hard to test had the same symptoms:
 - No way to set up a scenario: to test "invoice overdue by 30 days" you had to wait 30 days, or poke the database by hand and pray.
 - No way to observe the result except through the UI.
 
-<!-- TODO anecdote (Davide): a concrete thing from your test automation days that was painful to automate, and what you (or the developers) changed to make it testable. -->
+My personal nemesis was anything with a deadline. Tasks that become overdue after N days, reminders that fire a week before something expires. To test them, we either waited (not a strategy) or edited dates in the database by hand, which broke every time the schema changed. The fix came from the developers: they made the application ask a single component for "now", which test environments could move forward. Hundreds of lines of fragile setup scripts became one line: travel to next Tuesday. It felt like cheating.
 
 Every one of those is an architectural decision, usually made by accident. And every one of them is cheap to avoid at the start and expensive to fix later. Today, when I design a system, "how will we test this?" is a question I ask at the same time as "how will we deploy this?", not after. Concretely:
 
@@ -83,7 +83,7 @@ From the architecture side, that phrase points at real problems: configuration t
 
 The deepest thing QA taught me isn't technical. Testers sit at the end of the pipeline. Every shortcut taken upstream (a skipped design discussion, an untestable module, a requirement nobody clarified) arrives at QA as extra work, usually right before a release date, usually with someone asking why testing is "taking so long".
 
-<!-- TODO anecdote (Davide): what running the QA department taught you about how decisions upstream land on people downstream. A release crunch, a negotiation with development, anything you'd tell a new architect. -->
+A pattern I saw more than once when I ran the department: a feature merged on the last day before the code freeze, "small, low risk", with no notes on what had changed. The testing window didn't move, so QA had the same days for more work and less information. Arguing about it after the fact never helped. What helped was moving the conversation earlier: testers in refinement, and a feature not counted as done until it came with a few lines on what to test and what could break. It cost developers ten minutes per feature and saved us days per release.
 
 As an architect I'm now upstream of a lot of people: developers, testers, operations, support, the users of the quality management platform my team builds. Every decision I make lands on someone. I try to remember what it felt like to be the one it landed on. In practice that means involving QA and operations early, in design reviews, not handing them a finished architecture and asking them to "validate" it.
 

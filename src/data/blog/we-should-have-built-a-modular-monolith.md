@@ -156,7 +156,7 @@ The contracts are plain DTOs. No entities leak out of a module, ever. If `Order`
 The compiler catches references to internal types. It doesn't catch someone adding a project reference to another module's implementation and making a type public "temporarily". Architecture tests close the gap, as in [Your Architecture Diagram Is Lying to You](/posts/your-architecture-diagram-is-lying/):
 
 ```csharp file=tests/Shop.ArchitectureTests/ModuleBoundaryTests.cs
-using NetArchTest.Rules;
+using System.Reflection;
 
 public class ModuleBoundaryTests
 {
@@ -168,22 +168,21 @@ public class ModuleBoundaryTests
     [MemberData(nameof(ModuleNames))]
     public void Modules_only_depend_on_other_modules_contracts(string module)
     {
-        var assembly = System.Reflection.Assembly.Load(module);
-        var forbidden = Modules.Where(m => m != module).ToArray();
+        var assembly = Assembly.Load(module);
+        var forbidden = Modules.Where(m => m != module);
 
-        var result = Types.InAssembly(assembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(forbidden)
-            .GetResult();
+        var violations = assembly.GetReferencedAssemblies()
+            .Select(a => a.Name!)
+            .Intersect(forbidden)
+            .ToArray();
 
-        Assert.True(result.IsSuccessful,
-            $"{module} depends on another module's internals: " +
-            string.Join(", ", result.FailingTypeNames ?? []));
+        Assert.True(violations.Length == 0,
+            $"{module} depends on another module's internals: {string.Join(", ", violations)}");
     }
 }
 ```
 
-<!-- TODO verify: HaveDependencyOnAny matches namespace prefixes, so "Shop.Orders" would also match "Shop.Orders.Contracts". Check the current NetArchTest behaviour and, if needed, exclude ".Contracts" explicitly (or rename contracts namespaces) before publishing. -->
+No NetArchTest this time, and there's a trap behind that. The obvious version, `HaveDependencyOnAny("Shop.Orders", ...)`, fails on Payments straight away. NetArchTest matches namespace *prefixes*, so `Shop.Orders` also matches `Shop.Orders.Contracts`: the test flags the one dependency that's explicitly allowed. (It does respect namespace segments, so `Shop.OrdersReporting` wouldn't match. Small mercies.) Since the boundary here is the project, comparing referenced assembly names is exact and needs no library. The compiler only records an assembly reference when a type from it is actually used, so a project reference added "just in case" stays green, and the first `Shop.Orders.Order` that sneaks into Payments turns it red.
 
 ---
 
@@ -236,11 +235,9 @@ So, to the team in the story, and a little bit to my past self: we should have b
 
 - [MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html), Martin Fowler
 - [Microservice Prerequisites](https://martinfowler.com/bliki/MicroservicePrerequisites.html), Martin Fowler
-- [Modular Monoliths](https://www.youtube.com/watch?v=5OjqD-ow8GE), Simon Brown's talk
+- [Modular Monoliths](https://www.youtube.com/watch?v=5OjqD-ow8GE), Simon Brown at GOTO 2018
 - [Your Architecture Diagram Is Lying to You](/posts/your-architecture-diagram-is-lying/), on architecture tests
 - [The Outbox Pattern](/posts/outbox-pattern-dotnet/), for module events that might one day become messages
-
-<!-- TODO verify: the YouTube link for Simon Brown's "Modular Monoliths" talk (GOTO 2018) before publishing. -->
 
 ## Practical Next Steps
 

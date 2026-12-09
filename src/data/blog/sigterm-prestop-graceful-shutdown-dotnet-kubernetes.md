@@ -69,7 +69,7 @@ lifecycle:
 
 That needs a `sleep` binary in the image, and the slim .NET images (chiseled, distroless) don't have a shell or coreutils. The hook fails, Kubernetes logs a `FailedPreStopHook` event, and the container gets SIGTERM straight away, which is exactly what you were trying to avoid. Quietly.
 
-Kubernetes now has a native `sleep` action, alpha in 1.29, beta and on by default in 1.30, no binary needed:
+Kubernetes now has a native `sleep` action, alpha in 1.29, beta and on by default in 1.30, stable since 1.34. No binary needed:
 
 ```yaml file=deployment.yaml
 spec:
@@ -84,8 +84,6 @@ spec:
               sleep:
                 seconds: 5
 ```
-
-<!-- TODO verify: the release where the preStop sleep action went GA (sources point to 1.34) before publishing; adjust the sentence above if you want to mention it. -->
 
 How long? There's no universal number. A few seconds covers most clusters; with a service mesh or an external load balancer that polls health checks, it can take longer. Measure it: run a load test during a rollout and increase the sleep until the errors disappear, then add a little margin.
 
