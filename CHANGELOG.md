@@ -1,3 +1,9 @@
+## [1.17.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.16.0...v1.17.0) (2026-12-10)
+
+### Features
+
+* **posts:** publish CAG vs RAG post and move seasons post to Christmas ([65bd83d](https://github.com/davidemaggi/MonkeyProof/commit/65bd83d5b76508bdb07d672c4f98418d4df8c3a1))
+
 ## [1.16.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.15.0...v1.16.0) (2026-12-06)
 
 ### Features
