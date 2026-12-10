@@ -1,3 +1,9 @@
+## [1.17.2](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.1...v1.17.2) (2026-12-10)
+
+### Bug Fixes
+
+* **appearance:** hand the seasonal preference to DaveOS ([03221c7](https://github.com/davidemaggi/MonkeyProof/commit/03221c776c9e3fbac4e079333f05fae340613c3e))
+
 ## [1.17.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.0...v1.17.1) (2026-12-10)
 
 ### Bug Fixes
