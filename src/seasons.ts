@@ -1,7 +1,9 @@
 /*
  * Seasonal themes calendar. Single source of truth for the boot script
  * (serialized into Layout.astro), the control center, and the hero logo.
- * Keep the nginx OG map in docker/nginx.conf in sync with SEASON_RANGES.
+ * Keep the nginx OG map in docker/nginx.conf in sync with SEASON_RANGES, and
+ * DaveOS (davidemaggi.dev, src/desktop-shell/utils/seasons.ts) in sync with
+ * SEASON_RANGES and BIRTHDAY.
  * No imports: unit tests load this file directly with Node.
  */
 export const SEASON_IDS = ["spring", "summer", "autumn", "xmas", "winter"] as const;
@@ -21,12 +23,12 @@ export const SEASON_RANGES: { id: SeasonId; from: string; to: string }[] = [
 
 export const BIRTHDAY = "04-28";
 
-export const SEASONS: Record<SeasonId, { label: string; daveos: string; glyph: string }> = {
-  spring: { label: "Spring", daveos: "prism", glyph: "/glyphs/spring.svg" },
-  summer: { label: "Summer", daveos: "aurora", glyph: "/glyphs/summer.svg" },
-  autumn: { label: "Autumn", daveos: "ember", glyph: "/glyphs/autumn.svg" },
-  xmas: { label: "Christmas", daveos: "darkside", glyph: "/glyphs/xmas.svg" },
-  winter: { label: "Winter", daveos: "cobalt", glyph: "/glyphs/winter.svg" },
+export const SEASONS: Record<SeasonId, { label: string; glyph: string }> = {
+  spring: { label: "Spring", glyph: "/glyphs/spring.svg" },
+  summer: { label: "Summer", glyph: "/glyphs/summer.svg" },
+  autumn: { label: "Autumn", glyph: "/glyphs/autumn.svg" },
+  xmas: { label: "Christmas", glyph: "/glyphs/xmas.svg" },
+  winter: { label: "Winter", glyph: "/glyphs/winter.svg" },
 };
 
 export const BIRTHDAY_GLYPH = "/glyphs/birthday.svg";

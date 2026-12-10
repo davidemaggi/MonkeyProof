@@ -7,7 +7,6 @@
  * before first paint; this module only reacts to the user.
  */
 import { SITE, WALLPAPER_CHOICES, type Theme, type Wallpaper, type WallpaperPref } from "@/config";
-import { SEASONS, type SeasonId } from "@/seasons";
 import { maybeBirthdayConfetti } from "@/scripts/confetti";
 
 declare global {
@@ -37,11 +36,6 @@ export const currentWallpaper = () =>
   (root.dataset.wallpaper as Wallpaper) ?? SITE.appearance.wallpaper;
 /** What the visitor picked: a wallpaper, or "seasonal" (follows the calendar). */
 export const currentPref = () => (root.dataset.wallpaperPref as WallpaperPref) ?? "seasonal";
-/** Seasonal wallpapers exist only here: DaveOS gets the closest preset. */
-export const daveosWallpaper = () => {
-  const wallpaper = currentWallpaper();
-  return SEASONS[wallpaper as SeasonId]?.daveos ?? wallpaper;
-};
 
 const syncThemeColor = () => {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -160,11 +154,12 @@ document.addEventListener("click", event => {
 
 
   // Hand the current look over to DaveOS so the jump feels like one desktop.
+  // The preference travels ("seasonal" or a preset): DaveOS resolves the season itself.
   const daveos = target.closest<HTMLAnchorElement>("a[data-daveos]");
   if (daveos) {
     const url = new URL(daveos.href);
     url.searchParams.set("theme", currentTheme());
-    url.searchParams.set("wallpaper", daveosWallpaper());
+    url.searchParams.set("wallpaper", currentPref());
     daveos.href = url.toString();
   }
 });

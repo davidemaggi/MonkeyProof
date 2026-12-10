@@ -10,7 +10,6 @@ import {
   currentTheme,
   currentWallpaper,
   currentPref,
-  daveosWallpaper,
   setTheme,
   setWallpaper,
 } from "@/scripts/desktop";
@@ -174,7 +173,7 @@ const init = () => {
         print("", "booting DaveOS...");
         const url = new URL(SITE.daveos.url);
         url.searchParams.set("theme", currentTheme());
-        url.searchParams.set("wallpaper", daveosWallpaper());
+        url.searchParams.set("wallpaper", currentPref());
         window.setTimeout(() => window.location.assign(url), 450);
         return;
       }

@@ -6,8 +6,10 @@ import { SEASON_IDS, SEASON_RANGES, BIRTHDAY } from "../src/seasons.ts";
 
 const code = readFileSync(new URL("../src/scripts/appearance-boot.js", import.meta.url), "utf8");
 
-function load() {
+function load(storage) {
   const context = vm.createContext({
+    URLSearchParams,
+    localStorage: storage,
     __mpBoot: {
       theme: "dark",
       wallpaper: "aurora",
@@ -124,4 +126,47 @@ test("resolve: birthday flag on 28/04", () => {
   const { resolve } = load();
   assert.equal(resolve("seasonal", "spring-2027", "spring-2027", d(2027, 4, 28), null).birthday, true);
   assert.equal(resolve("seasonal", "spring-2027", "spring-2027", d(2027, 4, 29), null).birthday, false);
+});
+
+function memoryStorage(initial = {}) {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: key => (key in data ? data[key] : null),
+    setItem: (key, value) => {
+      data[key] = String(value);
+    },
+  };
+}
+
+test("takeHandoff: a first visit from DaveOS keeps the handed wallpaper", () => {
+  const storage = memoryStorage();
+  const app = load(storage);
+  assert.equal(app.takeHandoff("?theme=light&wallpaper=cobalt"), true);
+  assert.equal(storage.data["mp.theme"], "light");
+  const now = app.today();
+  const r = app.resolve(
+    storage.data["mp.wallpaper"],
+    app.periodKey(now),
+    storage.data["mp.period"],
+    now,
+    null
+  );
+  assert.equal(r.pref, "cobalt");
+  assert.equal(r.wallpaper, "cobalt");
+});
+
+test("takeHandoff: accepts the seasonal preference", () => {
+  const storage = memoryStorage({ "mp.wallpaper": "cobalt" });
+  const app = load(storage);
+  assert.equal(app.takeHandoff("?wallpaper=seasonal"), true);
+  assert.equal(storage.data["mp.wallpaper"], "seasonal");
+});
+
+test("takeHandoff: ignores DaveOS-only presets and bad themes", () => {
+  const storage = memoryStorage({ "mp.wallpaper": "aurora" });
+  const app = load(storage);
+  assert.equal(app.takeHandoff("?wallpaper=matrix&theme=sepia"), false);
+  assert.equal(storage.data["mp.wallpaper"], "aurora");
+  assert.equal(storage.data["mp.theme"], undefined);
 });

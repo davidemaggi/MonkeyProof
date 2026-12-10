@@ -156,6 +156,30 @@
     syncFavicons(doc, r.birthday ? "birthday" : r.season);
   }
 
+  /*
+   * Values handed over by DaveOS (?theme=&wallpaper=) win and are remembered.
+   * The wallpaper is a preference ("seasonal" or a shared preset); presets
+   * that exist only in DaveOS are ignored. Writing mp.period keeps the
+   * period reset from wiping a handover on a first visit.
+   * Returns true when something was taken (the caller strips the params).
+   */
+  function takeHandoff(search) {
+    var params = new URLSearchParams(search);
+    var handed = false;
+    var theme = params.get("theme");
+    if (theme === "dark" || theme === "light") {
+      write("mp.theme", theme);
+      handed = true;
+    }
+    var wallpaper = params.get("wallpaper");
+    if (wallpaper === "seasonal" || cfg.wallpapers.indexOf(wallpaper) !== -1) {
+      write("mp.wallpaper", wallpaper);
+      write("mp.period", periodKey(today()));
+      handed = true;
+    }
+    return handed;
+  }
+
   globalThis.mpAppearance = {
     mmdd: mmdd,
     seasonFor: seasonFor,
@@ -164,25 +188,14 @@
     resolve: resolve,
     today: today,
     viewDate: viewDate,
+    takeHandoff: takeHandoff,
     apply: apply,
   };
 
   if (typeof document === "undefined") return;
 
-  // Values handed over by DaveOS (?theme=&wallpaper=) win and are remembered.
-  var params = new URLSearchParams(location.search);
-  var handed = false;
-  var theme = params.get("theme");
-  if (theme === "dark" || theme === "light") {
-    write("mp.theme", theme);
-    handed = true;
-  }
-  var wallpaper = params.get("wallpaper");
-  if (wallpaper && cfg.wallpapers.indexOf(wallpaper) !== -1) {
-    write("mp.wallpaper", wallpaper);
-    handed = true;
-  }
-  if (handed) {
+  if (takeHandoff(location.search)) {
+    var params = new URLSearchParams(location.search);
     params.delete("theme");
     params.delete("wallpaper");
     var query = params.toString();
