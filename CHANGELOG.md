@@ -1,3 +1,9 @@
+## [1.17.1](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.0...v1.17.1) (2026-12-10)
+
+### Bug Fixes
+
+* **posts:** keep the CAG vs RAG intro generic ([89604e7](https://github.com/davidemaggi/MonkeyProof/commit/89604e7e02f54a1f81b3da4525a59ba50fa5fca3))
+
 ## [1.17.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.16.0...v1.17.0) (2026-12-10)
 
 ### Features
