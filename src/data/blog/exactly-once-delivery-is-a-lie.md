@@ -1,7 +1,7 @@
 ---
 title: "Exactly-Once Delivery Is a Lie (and Your Consumers Should Know It)"
 description: "Why no message broker can deliver a message exactly once to your code, what Kafka's exactly-once semantics and Azure Service Bus duplicate detection actually guarantee, and how to build idempotent consumers in .NET with EF Core so duplicates stop being a problem."
-pubDatetime: 2026-12-11T06:00:00Z
+pubDatetime: 2026-12-16T06:00:00Z
 tags:
   - dotnet
   - messaging
