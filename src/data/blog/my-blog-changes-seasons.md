@@ -1,7 +1,7 @@
 ---
 title: "I Made My Blog Change Seasons (and Nginx Reads the Calendar)"
 description: "How MonkeyProof switches theme with the seasons on a fully static Astro site: one TypeScript calendar, an inline boot script that runs before first paint, localStorage rules that respect manual choices, and an nginx map that picks the right Open Graph image by date."
-pubDatetime: 2026-12-11T06:00:00Z
+pubDatetime: 2026-12-25T06:00:00Z
 tags:
   - astro
   - nginx
