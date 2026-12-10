@@ -25,9 +25,9 @@ RAG (retrieval-augmented generation) searches your documents at question time an
 
 Picture a team that has built a beautiful RAG pipeline. Chunker, embedding model, vector database, reranker, a Grafana dashboard for retrieval latency. Then someone asks how big the knowledge base is and the answer is "about forty pages". Forty pages fit in a single prompt with room to spare. They built a library card catalogue for a bookshelf.
 
-The opposite happens too, and it's closer to home. In my current team we run a classic RAG over our documentation, and the documentation is big. Far too big to stuff into any context window, so CAG alone was never an option. But reading the answers, I kept noticing the same failure: the model would retrieve the right *specific* paragraph and still get the answer subtly wrong, because it didn't know the handful of concepts that paragraph assumed. The glossary. The core domain model. The "everybody here knows that" stuff that no chunk ever repeats because a human reader learns it in their first week.
+The opposite happens too. Take a classic RAG over documentation that's genuinely big, far too big to stuff into any context window, so CAG alone is never an option. A failure that shows up a lot in setups like this: the model retrieves the right *specific* paragraph and still gets the answer subtly wrong, because it doesn't know the handful of concepts that paragraph assumes. The glossary. The core domain model. The "everybody here knows that" stuff that no chunk ever repeats because a human reader learns it in their first week.
 
-So I added a layer underneath the RAG: a base context that's always there, with those foundational concepts, and retrieval on top for everything else. Internally I've been calling it Context-Augmented Retrieval (not to be confused with Anthropic's [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), which is a different trick for improving the chunks themselves; naming things remains the hardest problem in computer science). That's all I'll say about my team. The pattern is general, and we'll get back to it after a look at the two contenders on their own.
+The fix I like is a layer underneath the RAG: a base context that's always there, with those foundational concepts, and retrieval on top for everything else. I call it Context-Augmented Retrieval (not to be confused with Anthropic's [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), which is a different trick for improving the chunks themselves; naming things remains the hardest problem in computer science). We'll get back to it after a look at the two contenders on their own.
 
 ---
 
@@ -100,7 +100,7 @@ Some use cases that map cleanly:
 
 - CAG: a product manual or API reference for a support bot, the rules of an internal process, a single contract or codebase module you're asking twenty questions about, an onboarding assistant over the team handbook.
 - RAG: the entire company wiki, ticket history, legal documents with per-client access, anything with "search" in the product requirements.
-- Both: almost everything real, including the documentation from my intro.
+- Both: almost everything real, including the big-documentation scenario from the intro.
 
 <figure>
   <img
