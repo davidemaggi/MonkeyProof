@@ -1,7 +1,7 @@
 ---
 title: "From Vibecode to Cuckcode: When You Stop Coding and Start Watching"
 description: "Vibe coding made developers faster. Agentic coding is turning many of them into spectators who approve tool calls and merge diffs they never thought through. What that costs the product, what it costs the developer, and how to get back in the game."
-pubDatetime: 2027-01-15T06:00:00Z
+pubDatetime: 2026-12-13T11:00:00Z
 tags:
   - ai-assisted-development
   - code-review
