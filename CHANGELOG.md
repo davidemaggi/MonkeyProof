@@ -1,3 +1,9 @@
+## [1.17.3](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.2...v1.17.3) (2026-12-13)
+
+### Bug Fixes
+
+* **posts:** publish the cuckcode post today ([3500ded](https://github.com/davidemaggi/MonkeyProof/commit/3500ded1fbea03ca03e90e56558071e957242044))
+
 ## [1.17.2](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.1...v1.17.2) (2026-12-10)
 
 ### Bug Fixes
