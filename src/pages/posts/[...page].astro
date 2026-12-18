@@ -6,16 +6,18 @@ import Panel from "@/components/Panel.astro";
 import PostRow from "@/components/PostRow.astro";
 import Pagination from "@/components/Pagination.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { getCoursesForPostList } from "@/utils/bootcamp";
 import { SITE } from "@/config";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const [blogPosts, galleryPosts] = await Promise.all([
+  const [blogPosts, galleryPosts, courses] = await Promise.all([
     getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft),
     SITE.showGalleries && SITE.showGalleriesInIndex
       ? getCollection("galleries", ({ data }) => import.meta.env.DEV || !data.draft)
       : Promise.resolve([]),
+    getCoursesForPostList(),
   ]);
-  return paginate(getSortedPosts([...blogPosts, ...galleryPosts]), {
+  return paginate(getSortedPosts([...blogPosts, ...galleryPosts, ...courses]), {
     pageSize: SITE.postPerPage,
   });
 }) satisfies GetStaticPaths;

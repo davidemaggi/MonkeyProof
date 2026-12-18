@@ -1,0 +1,152 @@
+---
+import PostLayout from "@/layouts/PostLayout.astro";
+import BootcampKicker from "@/components/BootcampKicker.astro";
+import LessonCode from "@/components/LessonCode.astro";
+import {
+  BOOTCAMP_BASE,
+  getCoursePath,
+  getCourseRepoUrl,
+  getCoursesWithLessons,
+  getLessonPath,
+} from "@/utils/bootcamp";
+import { formatDate } from "@/utils/format";
+import { SITE } from "@/config";
+
+export async function getStaticPaths() {
+  return (await getCoursesWithLessons()).map(entry => ({
+    params: { course: entry.slug },
+    props: entry,
+  }));
+}
+
+const { course, lessons, upcoming } = Astro.props;
+const first = lessons[0];
+const status = course.data.status === "complete" ? "complete" : "in progress";
+const step = `${course.data.level} · ${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"} · ${status}`;
+---
+
+<PostLayout
+  post={course}
+  ogPath={getCoursePath(course).replace(/\/$/, "")}
+  back={{ href: `${BOOTCAMP_BASE}/`, label: `All ${SITE.bootcamp.label} courses` }}
+  next={first && { href: getLessonPath(first), title: first.data.title, label: "Start with lesson 1" }}
+  navLabel="Course"
+>
+  <BootcampKicker slot="kicker" step={step} />
+
+  <Fragment slot="after-body">
+    <section class="course-outline" aria-labelledby="course-outline-title" data-pagefind-ignore>
+      <h2 id="course-outline-title">The lessons</h2>
+      {
+        lessons.length > 0 ? (
+          <ol class="course-outline__list">
+            {lessons.map(lesson => (
+              <li class="course-outline__item">
+                <span class="course-outline__num" aria-hidden="true">
+                  {String(lesson.data.order).padStart(2, "0")}
+                </span>
+                <div>
+                  <a class="course-outline__title" href={getLessonPath(lesson)}>
+                    {lesson.data.title}
+                  </a>
+                  <p class="course-outline__desc">{lesson.data.description}</p>
+                  <p class="meta">{formatDate(lesson.data.pubDatetime, lesson.data.timezone)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="hand course-outline__empty">Lesson one is still being typed by a very focused monkey.</p>
+        )
+      }
+      {
+        (upcoming > 0 || (course.data.status === "ongoing" && lessons.length > 0)) && (
+          <p class="hand course-outline__more">
+            {upcoming > 0
+              ? `${upcoming} more ${upcoming === 1 ? "lesson is" : "lessons are"} on the way.`
+              : "More lessons on the way."}
+          </p>
+        )
+      }
+    </section>
+
+    <LessonCode
+      href={getCourseRepoUrl(course)}
+      title="All the code for this course"
+      text="Every example shown in the lessons, the exercises, and their solutions. Clone it and follow along."
+    />
+  </Fragment>
+</PostLayout>
+
+<style>
+  .course-outline {
+    margin-top: 3rem;
+  }
+
+  .course-outline__list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .course-outline__list li::before {
+    content: none;
+  }
+
+  .course-outline__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.9rem 0.75rem;
+    border-radius: 14px;
+    transition: background 160ms ease;
+  }
+
+  .course-outline__item:hover {
+    background: var(--surface-2);
+  }
+
+  .course-outline__num {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--accent-text);
+  }
+
+  .course-outline__title {
+    font-family: var(--display);
+    font-weight: 650;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--prose-strong);
+    text-decoration: none;
+  }
+
+  /* The whole row is the hit area. */
+  .course-outline__title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .course-outline__item p {
+    margin: 0.25rem 0 0;
+  }
+
+  .course-outline__desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .course-outline__more,
+  .course-outline__empty {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+</style>

@@ -42,6 +42,14 @@ export const SITE = {
   showArchives: true,
   showGalleries: false,
   showGalleriesInIndex: false, // Show galleries in the general paginated list (only if showGalleries is true)
+  // Banana Bootcamp: courses made of a landing article plus ordered lessons.
+  // The code (examples, exercises, solutions) lives in a separate repo.
+  bootcamp: {
+    enabled: false, // turn on when the first course is published
+    label: "Banana Bootcamp",
+    repo: "https://github.com/davidemaggi/MonkeyProof.Bootcamp",
+    branch: "main",
+  },
   heroTerminalPrompt: {
     prefix: "~", // highlighted part on the left
     path: "/go-bananas", // central prompt text

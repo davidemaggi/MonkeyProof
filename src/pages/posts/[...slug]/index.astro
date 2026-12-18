@@ -15,7 +15,13 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const sortedPosts = getSortedPosts(await getCollection("blog")) as CollectionEntry<"blog">[];
+const posts = getSortedPosts(await getCollection("blog")) as CollectionEntry<"blog">[];
+
+const index = posts.findIndex(p => p.id === post.id);
+const newer = index > 0 ? posts[index - 1] : null;
+const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : null;
+const toNav = (p: CollectionEntry<"blog"> | null) =>
+  p && { href: getPath(p.id, p.filePath), title: p.data.title };
 ---
 
-<PostLayout post={post} posts={sortedPosts} />
+<PostLayout post={post} ogPath={getPath(post.id, post.filePath)} prev={toNav(older)} next={toNav(newer)} />

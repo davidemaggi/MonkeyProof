@@ -1,0 +1,87 @@
+---
+/**
+ * "Code for this lesson": points at the lesson folder in the bootcamp repo,
+ * where example/, exercises/ and solutions/ live.
+ */
+import Icon from "@/components/Icon.astro";
+
+type Props = { href: string; title?: string; text?: string };
+
+const {
+  href,
+  title = "Code for this lesson",
+  text = "The example from this lesson, the exercises, and the solutions (no peeking before you try).",
+} = Astro.props;
+---
+
+<aside class="lesson-code" data-pagefind-ignore>
+  <span class="lesson-code__icon" aria-hidden="true"><Icon name="github" /></span>
+  <div class="lesson-code__copy">
+    <p class="lesson-code__title">{title}</p>
+    <p class="lesson-code__text">{text}</p>
+  </div>
+  <a class="lesson-code__link link-arrow" href={href} target="_blank" rel="noopener">
+    Open on GitHub <Icon name="arrow-up-right" />
+  </a>
+</aside>
+
+<style>
+  .lesson-code {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin: 2.5rem 0 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  }
+
+  .lesson-code__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+
+  .lesson-code__icon :global(.icon) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .lesson-code p {
+    margin: 0;
+  }
+
+  .lesson-code__title {
+    font-family: var(--display);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--prose-strong);
+  }
+
+  .lesson-code__text {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .lesson-code__link {
+    white-space: nowrap;
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .lesson-code {
+      grid-template-columns: auto 1fr;
+    }
+
+    .lesson-code__link {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,159 @@
+---
+import { Image } from "astro:assets";
+import Layout from "@/layouts/Layout.astro";
+import Panel from "@/components/Panel.astro";
+import Icon from "@/components/Icon.astro";
+import { getCoursePath, getCoursesWithLessons } from "@/utils/bootcamp";
+import { SITE } from "@/config";
+
+if (!SITE.bootcamp.enabled && !import.meta.env.DEV) {
+  return Astro.redirect("/404");
+}
+
+const courses = await getCoursesWithLessons();
+const label = SITE.bootcamp.label;
+---
+
+<Layout
+  title={`${label} | ${SITE.title}`}
+  description="Hands-on courses from MonkeyProof: one lesson at a time, with all the code, exercises, and solutions in a repo you can clone."
+>
+  <Panel>
+    <header class="panel-header">
+      <h1 class="page-heading">{label}</h1>
+      <p class="page-lede">
+        Courses in the same voice as the posts, just longer and with homework. Every lesson ships with code you can run,
+        exercises you can break, and solutions for when you give up.
+        <a class="link-arrow" href={SITE.bootcamp.repo} target="_blank" rel="noopener">The code lives here <Icon name="arrow-up-right" /></a>
+      </p>
+    </header>
+    {
+      courses.length ? (
+        <ul class="courses">
+          {courses.map(({ course, lessons, upcoming }) => {
+            const cover = typeof course.data.mainImage === "object" ? course.data.mainImage : undefined;
+            const done = course.data.status === "complete";
+            return (
+              <li class="course-card">
+                {cover && (
+                  <span class="course-card__media">
+                    <Image src={cover} alt="" widths={[400, 800]} sizes="(max-width: 700px) 100vw, 420px" />
+                  </span>
+                )}
+                <p class="meta course-card__meta">
+                  <span>{course.data.level}</span>
+                  <span>
+                    {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
+                    {upcoming > 0 && ` (+${upcoming} coming)`}
+                  </span>
+                  <span class:list={["course-card__status", { "is-done": done }]}>
+                    {done ? "complete" : "in progress"}
+                  </span>
+                </p>
+                <h2 class="course-card__title">
+                  <a href={getCoursePath(course)}>{course.data.title}</a>
+                </h2>
+                <p class="course-card__desc">{course.data.description}</p>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="page-lede courses-empty hand">No courses yet. The monkeys are still writing the syllabus.</p>
+      )
+    }
+    <div slot="footer" class="panel__footer">
+      <span>{courses.length} {courses.length === 1 ? "course" : "courses"}</span>
+    </div>
+  </Panel>
+</Layout>
+
+<style>
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    list-style: none;
+  }
+
+  .course-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-2);
+    transition: transform 200ms var(--ease-out), border-color 200ms ease;
+  }
+
+  .course-card:hover,
+  .course-card:focus-within {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .course-card__media {
+    display: block;
+    margin: -1rem -1rem 0.5rem;
+    overflow: hidden;
+    border-radius: 18px 18px 0 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .course-card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .course-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.75rem;
+    margin: 0;
+  }
+
+  .course-card__meta > * + *::before {
+    content: "·";
+    margin-right: 0.75rem;
+    opacity: 0.5;
+  }
+
+  .course-card__status {
+    color: var(--accent-text);
+  }
+
+  .course-card__status.is-done {
+    color: #34d399;
+  }
+
+  .course-card__title {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--prose-strong);
+  }
+
+  .course-card__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .course-card__desc {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .courses-empty {
+    padding: 2rem;
+  }
+</style>

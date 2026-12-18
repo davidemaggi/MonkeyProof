@@ -6,7 +6,9 @@ Davide talks to you in Italian; articles and UI copy are in English.
 
 ## Writing articles
 
-Use the `monkeyproof-writing` skill (`.claude/skills/monkeyproof-writing/`) for anything that touches posts in `src/data/blog/`.
+Use the `monkeyproof-writing` skill (`.claude/skills/monkeyproof-writing/`) for anything that touches posts in `src/data/blog/` or courses in `src/data/bootcamp/`.
+
+**Banana Bootcamp** (`/bootcamp/`): courses = a landing article (`index.md`) plus ordered lessons, one folder per course in `src/data/bootcamp/` (template in `_template/`). Examples, exercises and solutions live in the separate repo `davidemaggi/MonkeyProof.Bootcamp`, same folder slugs. Toggle with `SITE.bootcamp.enabled`.
 
 ## Commands
 

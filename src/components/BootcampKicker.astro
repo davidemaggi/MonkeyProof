@@ -1,0 +1,73 @@
+---
+/**
+ * The line above a course or lesson title: bootcamp badge, course link,
+ * and where the reader is in the course.
+ */
+import Icon from "@/components/Icon.astro";
+import { SITE } from "@/config";
+import { BOOTCAMP_BASE } from "@/utils/bootcamp";
+
+type Props = {
+  course?: { title: string; href: string };
+  step?: string;
+};
+
+const { course, step } = Astro.props;
+---
+
+<p class="bootcamp-kicker" data-pagefind-ignore>
+  <a class="bootcamp-kicker__badge" href={`${BOOTCAMP_BASE}/`}>
+    <Icon name="book" /> {SITE.bootcamp.label}
+  </a>
+  {course && <a class="bootcamp-kicker__course" href={course.href}>{course.title}</a>}
+  {step && <span class="bootcamp-kicker__step">{step}</span>}
+</p>
+
+<style>
+  .bootcamp-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin: 0 0 1rem;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .bootcamp-kicker > * + *::before {
+    content: "/";
+    margin-right: 0.75rem;
+    opacity: 0.45;
+  }
+
+  .bootcamp-kicker__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  .bootcamp-kicker__badge :global(.icon) {
+    width: 15px;
+    height: 15px;
+  }
+
+  .bootcamp-kicker__course {
+    color: var(--prose-strong);
+    font-weight: 600;
+  }
+
+  .bootcamp-kicker__course:hover {
+    color: var(--accent-text);
+  }
+
+  .bootcamp-kicker__step {
+    font-family: var(--hand);
+    font-size: 16px;
+  }
+</style>

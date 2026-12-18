@@ -8,6 +8,8 @@ import Icon from "@/components/Icon.astro";
 import { getEntryPath, type ContentEntry } from "@/utils/contentEntry";
 import { formatDate, readingMinutes } from "@/utils/format";
 import { slugifyStr } from "@/utils/slugify";
+import { SITE } from "@/config";
+import { getLatestLesson, getLessonPath } from "@/utils/bootcamp";
 
 type Props = {
   entry: ContentEntry;
@@ -27,8 +29,17 @@ const image =
     : typeof entry.data.mainImage === "object"
       ? entry.data.mainImage
       : undefined;
-const imageAlt = entry.collection === "blog" ? (entry.data.mainImageAlt ?? "") : "";
-const minutes = isGallery ? 0 : readingMinutes(entry.body);
+const imageAlt = "mainImageAlt" in entry.data ? (entry.data.mainImageAlt ?? "") : "";
+const kind =
+  entry.collection === "courses"
+    ? `${SITE.bootcamp.label} course`
+    : entry.collection === "lessons"
+      ? `${SITE.bootcamp.label} · lesson ${entry.data.order}`
+      : null;
+// A course in the list is dated by its newest lesson, and points at it.
+const latest = entry.collection === "courses" ? await getLatestLesson(entry) : null;
+const shownDate = latest?.lesson.data.pubDatetime ?? data.pubDatetime;
+const minutes = isGallery || entry.collection === "courses" ? 0 : readingMinutes(entry.body);
 const tags = data.tags.slice(0, variant === "lead" ? 4 : 3);
 ---
 
@@ -49,13 +60,19 @@ const tags = data.tags.slice(0, variant === "lead" ? 4 : 3);
   }
   <div class="post-row__body">
     <p class="post-row__meta meta">
-      <time datetime={data.pubDatetime.toISOString()}>
-        {formatDate(data.pubDatetime, tz)}
+      <time datetime={shownDate.toISOString()}>
+        {formatDate(shownDate, tz)}
       </time>
       {minutes > 0 && <span>{minutes} min read</span>}
+      {latest && <span>{latest.count} {latest.count === 1 ? "lesson" : "lessons"}</span>}
       {isGallery && (
         <span class="post-row__kind">
           <Icon name="photo" /> Gallery
+        </span>
+      )}
+      {kind && (
+        <span class="post-row__kind">
+          <Icon name="book" /> {kind}
         </span>
       )}
     </p>
@@ -65,6 +82,18 @@ const tags = data.tags.slice(0, variant === "lead" ? 4 : 3);
       </a>
     </Heading>
     <p class="post-row__desc">{data.description}</p>
+    {
+      latest && (
+        <a class:list={["post-row__lesson", { "is-new": latest.isNew }]} href={getLessonPath(latest.lesson)}>
+          <span class="post-row__lesson-flag">{latest.isNew ? "New lesson" : "Latest lesson"}</span>
+          <span class="post-row__lesson-title">
+            <span class="post-row__lesson-num">{String(latest.lesson.data.order).padStart(2, "0")}</span>
+            {latest.lesson.data.title}
+          </span>
+          <Icon name="arrow-right" />
+        </a>
+      )
+    }
     {
       tags.length > 0 && (
         <ul class="post-row__tags" aria-label="Tags">
@@ -207,6 +236,72 @@ const tags = data.tags.slice(0, variant === "lead" ? 4 : 3);
 
   .post-row--lead .post-row__desc {
     font-size: 1.05rem;
+  }
+
+  /* Sits above the row's stretched title link so it stays clickable. */
+  .post-row__lesson {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    max-width: 100%;
+    margin: 0.9rem 0 0;
+    padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--prose-strong);
+    font-size: 14.5px;
+    transition: border-color 160ms ease, transform 180ms var(--ease-out);
+  }
+
+  .post-row__lesson:hover,
+  .post-row__lesson:focus-visible {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .post-row__lesson.is-new {
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  }
+
+  .post-row__lesson-flag {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 18%, transparent);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .is-new .post-row__lesson-flag {
+    background: var(--accent-gradient);
+    color: #1a1206;
+  }
+
+  .post-row__lesson-title {
+    font-weight: 600;
+  }
+
+  .post-row__lesson-num {
+    margin-right: 0.4rem;
+    font-family: var(--mono);
+    color: var(--accent-text);
+  }
+
+  .post-row__lesson :global(.icon) {
+    width: 15px;
+    height: 15px;
+    color: var(--accent-text);
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .post-row__lesson:hover :global(.icon) {
+    transform: translateX(2px);
   }
 
   .post-row__tags {

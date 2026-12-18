@@ -8,17 +8,30 @@ import Banana from "@/components/Banana.astro";
 import Toc from "@/components/Toc.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
 import GalleryEmbed from "@/components/GalleryEmbed.astro";
-import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
 import { formatDate, readingMinutes } from "@/utils/format";
 import { SITE } from "@/config";
 
+type NavItem = { href: string; title: string; label?: string };
+
 type Props = {
-  post: CollectionEntry<"blog">;
-  posts: CollectionEntry<"blog">[];
+  post: CollectionEntry<"blog"> | CollectionEntry<"courses"> | CollectionEntry<"lessons">;
+  /** Page path without trailing slash; the generated OG card lives at `${ogPath}/index.png`. */
+  ogPath: string;
+  back?: { href: string; label: string };
+  prev?: NavItem | null;
+  next?: NavItem | null;
+  navLabel?: string;
 };
 
-const { post, posts } = Astro.props;
+const {
+  post,
+  ogPath,
+  back = { href: "/posts/", label: "Back to the pile" },
+  prev = null,
+  next = null,
+  navLabel = "More posts",
+} = Astro.props;
 
 const {
   title,
@@ -46,12 +59,8 @@ let ogImageUrl: string | undefined;
 if (typeof mainImage === "string") ogImageUrl = mainImage;
 else if (mainImage?.src) ogImageUrl = mainImage.src;
 else if (typeof initOgImage === "string") ogImageUrl = initOgImage;
-if (!ogImageUrl && SITE.dynamicOgImage) ogImageUrl = `${getPath(post.id, post.filePath)}/index.png`;
+if (!ogImageUrl && SITE.dynamicOgImage) ogImageUrl = `${ogPath}/index.png`;
 const ogImage = ogImageUrl ? new URL(ogImageUrl, Astro.url.origin).href : undefined;
-
-const index = posts.findIndex(p => p.id === post.id);
-const newer = index > 0 ? posts[index - 1] : null;
-const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : null;
 
 const editUrl =
   SITE.editPost.enabled && !hideEditPost ? `${SITE.editPost.url}${post.filePath}` : null;
@@ -70,14 +79,16 @@ const updated = modDatetime && modDatetime > pubDatetime ? modDatetime : null;
 >
   <span class="reading-progress" aria-hidden="true" data-reading-progress></span>
 
-  <a class="post-back link-arrow" href="/posts/">
-    <Icon name="arrow-left" /> Back to the pile
+  <a class="post-back link-arrow" href={back.href}>
+    <Icon name="arrow-left" /> {back.label}
   </a>
 
   <Panel as="article" class="post-panel">
 
     <div class="post" data-pagefind-body>
       <header class="post__header">
+        <slot name="kicker" />
+        {tags.length > 0 && (
         <ul class="post__tags" aria-label="Tags" data-pagefind-ignore>
           {
             tags.map(tag => (
@@ -89,6 +100,7 @@ const updated = modDatetime && modDatetime > pubDatetime ? modDatetime : null;
             ))
           }
         </ul>
+        )}
         <h1 class="post__title" transition:name={`title-${slugifyStr(title)}`}>{title}</h1>
         <p class="post__lede">{description}</p>
         <div class="post__byline" data-pagefind-ignore>
@@ -142,6 +154,7 @@ const updated = modDatetime && modDatetime > pubDatetime ? modDatetime : null;
         </aside>
         <div class="prose post__body" id="article">
           <Content components={{ GalleryEmbed }} />
+          <slot name="after-body" />
         </div>
       </div>
     </div>
@@ -151,22 +164,22 @@ const updated = modDatetime && modDatetime > pubDatetime ? modDatetime : null;
         <Banana size={28} /> Thanks for reading! Now go break something. In staging, please.
       </p>
       <ShareLinks title={title} />
-      <nav class="post__nav" aria-label="More posts">
+      <nav class="post__nav" aria-label={navLabel}>
         {
-          older ? (
-            <a class="post__nav-link" href={getPath(older.id, older.filePath)} rel="prev">
-              <span class="post__nav-dir"><Icon name="arrow-left" /> Previously</span>
-              <span class="post__nav-title">{older.data.title}</span>
+          prev ? (
+            <a class="post__nav-link" href={prev.href} rel="prev">
+              <span class="post__nav-dir"><Icon name="arrow-left" /> {prev.label ?? "Previously"}</span>
+              <span class="post__nav-title">{prev.title}</span>
             </a>
           ) : (
             <span />
           )
         }
         {
-          newer && (
-            <a class="post__nav-link post__nav-link--next" href={getPath(newer.id, newer.filePath)} rel="next">
-              <span class="post__nav-dir">Up next <Icon name="arrow-right" /></span>
-              <span class="post__nav-title">{newer.data.title}</span>
+          next && (
+            <a class="post__nav-link post__nav-link--next" href={next.href} rel="next">
+              <span class="post__nav-dir">{next.label ?? "Up next"} <Icon name="arrow-right" /></span>
+              <span class="post__nav-title">{next.title}</span>
             </a>
           )
         }

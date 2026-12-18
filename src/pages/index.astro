@@ -14,14 +14,17 @@ import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
 import { getEntryPath } from "@/utils/contentEntry";
 import { formatDate } from "@/utils/format";
+import { getCoursesForPostList } from "@/utils/bootcamp";
 import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
 
-const [blogPosts, galleryPosts] = await Promise.all([
+const [blogPosts, galleryPosts, courses] = await Promise.all([
   getCollection("blog"),
   SITE.showGalleries && SITE.showGalleriesInIndex ? getCollection("galleries") : Promise.resolve([]),
+  getCoursesForPostList(),
 ]);
-const posts = getSortedPosts([...blogPosts, ...galleryPosts]);
+// Courses sit in the list dated by their newest lesson (see getCoursesForPostList).
+const posts = getSortedPosts([...blogPosts, ...galleryPosts, ...courses]);
 
 const featured = posts.find(({ data }) => "featured" in data && data.featured);
 const latest = posts[0];

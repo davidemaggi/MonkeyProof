@@ -78,6 +78,9 @@ type NavLink = { href: string; label: string; icon: IconName };
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/posts/", label: "Posts", icon: "notes" },
+  ...(SITE.bootcamp.enabled || import.meta.env.DEV
+    ? [{ href: "/bootcamp/", label: "Bootcamp", icon: "book" } satisfies NavLink]
+    : []),
   { href: "/tags/", label: "Tags", icon: "tag" },
   ...(SITE.showArchives
     ? [{ href: "/archives/", label: "Archive", icon: "archive" } satisfies NavLink]

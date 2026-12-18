@@ -15,6 +15,10 @@ export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
   return toPng(svg);
 }
 
+export async function generateOgImage(opts: { path: string; title: string; footer: string }) {
+  return toPng(await ogCard(opts));
+}
+
 export async function generateOgImageForSite() {
   const svg = await ogCard({ path: "~/go-bananas", title: SITE.title, footer: "Technically accurate chaos." });
   return toPng(svg);

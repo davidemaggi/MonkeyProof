@@ -4,13 +4,16 @@ import Layout from "@/layouts/Layout.astro";
 import Panel from "@/components/Panel.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
+import { getCourses, getPublishedLessons } from "@/utils/bootcamp";
 import { SITE } from "@/config";
 
-const [blogPosts, galleryPosts] = await Promise.all([
+const [blogPosts, galleryPosts, courses, lessons] = await Promise.all([
   getCollection("blog"),
   SITE.showGalleries && SITE.showGalleriesInIndex ? getCollection("galleries") : Promise.resolve([]),
+  getCourses(),
+  getPublishedLessons(),
 ]);
-const posts = [...blogPosts, ...galleryPosts];
+const posts = [...blogPosts, ...galleryPosts, ...courses, ...lessons];
 const tags = getUniqueTags(posts).map(t => ({ ...t, count: getPostsByTag(posts, t.tag).length }));
 const max = Math.max(1, ...tags.map(t => t.count));
 ---

@@ -1,6 +1,6 @@
 ---
 name: monkeyproof-writing
-description: Use when writing, outlining, editing, reviewing, or polishing a MonkeyProof blog post (Markdown/MDX in src/data/blog/), including frontmatter, titles, descriptions, tags, code samples, image suggestions, and tone. Also use when the user asks for article ideas or wants a draft turned into a publishable post.
+description: Use when writing, outlining, editing, reviewing, or polishing a MonkeyProof blog post (Markdown/MDX in src/data/blog/) or a Banana Bootcamp course or lesson (src/data/bootcamp/), including frontmatter, titles, descriptions, tags, code samples, image suggestions, and tone. Also use when the user asks for article ideas or wants a draft turned into a publishable post.
 ---
 
 # MonkeyProof article writing
@@ -156,6 +156,16 @@ List all suggestions (including a `mainImage` idea if missing) in your hand-over
 Handwritten voice: `*emphasis*` renders in the Sriracha handwritten font, so use it for asides and punchlines, not for technical terms. For a longer handwritten aside, `<span class="spicy">…</span>` works in Markdown too. `---` renders as a banana section break.
 
 Galleries: in `.mdx` posts, `<GalleryEmbed slug="folder-name" />` embeds a gallery from `src/data/galleries/<slug>/` (props `limit`, `cols`, `showLink`).
+
+## Banana Bootcamp (courses)
+
+Courses live in `src/data/bootcamp/<course-slug>/`: `index.md` is the course landing article, every other file is a lesson. Copy `src/data/bootcamp/_template/` to start one (folders starting with `_` are ignored). Same voice, same humanizer pass, same checklist as posts.
+
+- **Landing** (`index.md`): who it is for, what you will build, prerequisites and what to install. Frontmatter adds `level` (beginner | intermediate | advanced) and `status` (ongoing | complete). The page appends the lesson list and the repo link itself, so don't write them by hand.
+- **Lessons** (`NN-slug.md`): `order` sets the position; `pubDatetime` schedules each one (one a week works). End every lesson with the exercises in prose (what to build, hints), never the solutions. Set `code: false` for theory-only lessons.
+- **Code** lives in the separate repo `MonkeyProof.Bootcamp` (https://github.com/davidemaggi/MonkeyProof.Bootcamp), one folder per course and one per lesson, mirroring the slugs: `<course-slug>/<lesson-slug>/{example,exercises,solutions}/`. The "Code for this lesson" box links there automatically; override with `repoPath` only if the folders differ. Snippets in the lesson must match the code in `example/`.
+- Lessons show up in RSS, tags and search. In the post list (home and `/posts/`) each course appears once, as its landing, dated by its newest lesson and with a "New lesson" pill for 14 days (`NEW_LESSON_DAYS`).
+- `SITE.bootcamp.enabled` in `src/config.ts` hides the whole section in production until the first course is out; in dev it is always visible at `/bootcamp/`.
 
 ## Self-review checklist
 

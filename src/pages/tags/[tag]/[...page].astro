@@ -7,16 +7,19 @@ import PostRow from "@/components/PostRow.astro";
 import Pagination from "@/components/Pagination.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
+import { getCourses, getPublishedLessons } from "@/utils/bootcamp";
 import { SITE } from "@/config";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const [blogPosts, galleryPosts] = await Promise.all([
+  const [blogPosts, galleryPosts, courses, lessons] = await Promise.all([
     getCollection("blog"),
     SITE.showGalleries && SITE.showGalleriesInIndex
       ? getCollection("galleries")
       : Promise.resolve([]),
+    getCourses(),
+    getPublishedLessons(),
   ]);
-  const posts = [...blogPosts, ...galleryPosts];
+  const posts = [...blogPosts, ...galleryPosts, ...courses, ...lessons];
 
   return getUniqueTags(posts).flatMap(({ tag, tagName }) =>
     paginate(getPostsByTag(posts, tag), {

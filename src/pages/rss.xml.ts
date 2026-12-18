@@ -2,18 +2,21 @@ import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { getEntryPath } from "@/utils/contentEntry";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { getCourses, getPublishedLessons } from "@/utils/bootcamp";
 import { SITE } from "@/config";
 
 export async function GET() {
   const site = import.meta.env.SITE ?? SITE.website;
 
-  const [blogPosts, galleryPosts] = await Promise.all([
+  const [blogPosts, galleryPosts, courses, lessons] = await Promise.all([
     getCollection("blog"),
     SITE.showGalleries && SITE.showGalleriesInIndex
       ? getCollection("galleries")
       : Promise.resolve([]),
+    getCourses(),
+    getPublishedLessons(),
   ]);
-  const sortedPosts = getSortedPosts([...blogPosts, ...galleryPosts]);
+  const sortedPosts = getSortedPosts([...blogPosts, ...galleryPosts, ...courses, ...lessons]);
   return rss({
     title: SITE.title,
     description: SITE.desc,

@@ -1,0 +1,50 @@
+---
+import PostLayout from "@/layouts/PostLayout.astro";
+import BootcampKicker from "@/components/BootcampKicker.astro";
+import LessonCode from "@/components/LessonCode.astro";
+import {
+  getCoursePath,
+  getCoursesWithLessons,
+  getLessonPath,
+  getLessonRepoUrl,
+  getLessonSlugs,
+  type Lesson,
+} from "@/utils/bootcamp";
+
+export async function getStaticPaths() {
+  return (await getCoursesWithLessons()).flatMap(({ course, lessons, upcoming }) =>
+    lessons.map((lesson, index) => ({
+      params: getLessonSlugs(lesson),
+      props: {
+        course,
+        lesson,
+        prev: lessons[index - 1] ?? null,
+        next: lessons[index + 1] ?? null,
+        position: index + 1,
+        total: lessons.length + upcoming,
+      },
+    }))
+  );
+}
+
+const { course, lesson, prev, next, position, total } = Astro.props;
+const courseHref = getCoursePath(course);
+const toNav = (l: Lesson | null, label: string) =>
+  l && { href: getLessonPath(l), title: l.data.title, label };
+---
+
+<PostLayout
+  post={lesson}
+  ogPath={getLessonPath(lesson).replace(/\/$/, "")}
+  back={{ href: courseHref, label: `Back to ${course.data.title}` }}
+  prev={toNav(prev, "Previous lesson")}
+  next={toNav(next, "Next lesson") ?? { href: courseHref, title: course.data.title, label: "Back to the course" }}
+  navLabel="Lessons"
+>
+  <BootcampKicker
+    slot="kicker"
+    course={{ title: course.data.title, href: courseHref }}
+    step={`lesson ${position} of ${total}`}
+  />
+  {lesson.data.code && <LessonCode slot="after-body" href={getLessonRepoUrl(lesson, course)} />}
+</PostLayout>
