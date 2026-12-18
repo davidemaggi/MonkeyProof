@@ -1,3 +1,9 @@
+## [1.18.0](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.3...v1.18.0) (2026-12-18)
+
+### Features
+
+* **bootcamp:** add Banana Bootcamp courses ([80d8123](https://github.com/davidemaggi/MonkeyProof/commit/80d81235f6698c87073f0d0316d36621d15d66a5))
+
 ## [1.17.3](https://github.com/davidemaggi/MonkeyProof/compare/v1.17.2...v1.17.3) (2026-12-13)
 
 ### Bug Fixes
